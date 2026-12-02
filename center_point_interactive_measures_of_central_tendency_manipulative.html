@@ -1,0 +1,3111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Center Point — Interactive Measures of Central Tendency Manipulative</title>
+
+  <!-- Google Fonts: Rubik (Headings & Card Explainer) & Inter (Clean UI Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Rubik', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    body, button, input, select, textarea {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Rubik', 'Inter', system-ui, sans-serif;
+    }
+
+    /* Offline Fallback Styles */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .fixed { position: fixed; }
+    .absolute { position: absolute; }
+    .relative { position: relative; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .min-h-screen { min-height: 100vh; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Dotted Laboratory Grid Background */
+    .data-grid-light {
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+    }
+    .dark .data-grid-light {
+      background-color: #0f172a;
+      background-image: radial-gradient(#334155 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+    }
+
+    /* Interactive Bar Drag Handle */
+    .bar-drag-handle {
+      touch-action: none;
+      cursor: ns-resize;
+    }
+
+    @media (max-width: 639px) {
+      .hero-fanned-corner {
+        transform: scale(0.58);
+      }
+    }
+
+    /* Validation Shake & Red Border Flash */
+    @keyframes shakeFlash {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake-flash {
+      animation: shakeFlash 0.4s ease-in-out;
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+    }
+
+    /* Colorblind Vision Classes */
+    body.cb-protanopia { filter: url(#protanopia-filter); }
+    body.cb-deuteranopia { filter: url(#deuteranopia-filter); }
+    body.cb-tritanopia { filter: url(#tritanopia-filter); }
+    body.cb-grayscale { filter: grayscale(100%); }
+    body.a11y-large-text { font-size: 112%; }
+    body.a11y-high-contrast * { border-width: 2px; }
+    body.a11y-reduced-motion * {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    /* Keep colorblind filters on html so fixed bottom-right accessibility UI never shifts or clips */
+    html.cb-protanopia { filter: url(#protanopia-filter); }
+    html.cb-deuteranopia { filter: url(#deuteranopia-filter); }
+    html.cb-tritanopia { filter: url(#tritanopia-filter); }
+    html.cb-grayscale { filter: grayscale(100%); }
+    body.cb-protanopia,
+    body.cb-deuteranopia,
+    body.cb-tritanopia,
+    body.cb-grayscale { filter: none !important; }
+
+    /* Hero Fanned Measure Cards */
+    .hero-slider-card {
+      cursor: pointer;
+      transform-origin: center center;
+    }
+    .hero-slider-card .hero-card-visual {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+      will-change: transform;
+      pointer-events: none;
+    }
+    .hero-slider-card:hover,
+    .hero-slider-card:focus-visible {
+      z-index: 65 !important;
+      outline: none;
+    }
+    .hero-slider-card:hover .hero-card-visual,
+    .hero-slider-card:focus-visible .hero-card-visual {
+      transform: translateY(-16px) scale(1.06);
+      filter: drop-shadow(0 20px 28px rgba(15, 23, 42, 0.28));
+    }
+
+    /* Custom Scrollbars */
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+
+    /* Smooth Bar Height Transition */
+    .data-bar-fill {
+      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
+
+  <!-- SVG Filters for Colorblind Vision Accessibility -->
+  <svg class="hidden" aria-hidden="true">
+    <defs>
+      <filter id="protanopia-filter">
+        <feColorMatrix type="matrix" values="0.567,0.433,0,0,0 0.558,0.442,0,0,0 0,0.242,0.758,0,0 0,0,0,1,0" />
+      </filter>
+      <filter id="deuteranopia-filter">
+        <feColorMatrix type="matrix" values="0.625,0.375,0,0,0 0.7,0.3,0,0,0 0,0.3,0.7,0,0 0,0,0,1,0" />
+      </filter>
+      <filter id="tritanopia-filter">
+        <feColorMatrix type="matrix" values="0.95,0.05,0,0,0 0,0.433,0.567,0,0 0,0.475,0.525,0,0 0,0,0,1,0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- ==================== 1. MAIN MENU SCREEN ==================== -->
+  <div id="menu-screen" class="relative overflow-x-hidden">
+
+    <!-- Fixed Top Overlay Controls -->
+    <div id="menu-top-overlay" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80]">
+      <button id="connection-mode-badge" type="button" onclick="toggleManualOfflineMode()"
+        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase border border-emerald-300 bg-emerald-50/95 backdrop-blur text-emerald-800 dark:bg-emerald-950/80 dark:border-emerald-800 dark:text-emerald-300 shadow-sm transition hover:scale-[1.02]">
+        <span id="connection-mode-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span id="connection-mode-label">ONLINE MODE</span>
+      </button>
+    </div>
+
+    <div id="menu-top-right-overlay" class="fixed top-4 right-4 z-[80] flex items-center gap-2">
+      <button type="button" onclick="toggleDarkMode()" title="Toggle Light / Dark Mode"
+        class="w-10 h-10 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-300 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+        <span class="theme-icon-slot text-slate-800 dark:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+        </span>
+      </button>
+      <button type="button" onclick="openOfflineModal()" title="Offline Cache & Portable File"
+        class="w-10 h-10 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-300 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-800 dark:text-slate-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+      </button>
+      <button type="button" onclick="openHelpModal()" title="Curriculum & Creators Info"
+        class="w-10 h-10 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-300 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-slate-800 dark:text-slate-200 transition">
+        ?
+      </button>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="menu-hero-section" class="relative min-h-screen flex flex-col items-center justify-between px-4 pt-20 pb-8 overflow-hidden">
+      <!-- Spotlight Blur Backdrop -->
+      <div id="hero-card-focus-backdrop" aria-hidden="true"
+        class="pointer-events-none fixed inset-0 z-40 bg-white/55 dark:bg-slate-950/60 backdrop-blur-[4px] opacity-0 transition-opacity duration-200"></div>
+
+      <!-- Floating Color-Bordered Explanation Dialog -->
+      <div id="hero-card-tooltip" aria-hidden="true"
+        class="pointer-events-none fixed z-[70] w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border-2 shadow-2xl p-4 opacity-0 translate-y-1.5 transition-all duration-200 text-left">
+        <div class="flex items-baseline flex-wrap gap-2">
+          <span id="hero-card-tooltip-title" class="font-heading font-black text-xl text-slate-900 dark:text-white tracking-tight leading-tight">Mean</span>
+          <span id="hero-card-tooltip-symbol" class="font-heading font-normal text-base text-blue-600 dark:text-blue-400 whitespace-nowrap">(x̄ = Σx ÷ N)</span>
+        </div>
+        <p id="hero-card-tooltip-desc" class="font-heading font-normal text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+          The fair-share arithmetic average found by summing all values and dividing equally by N.
+        </p>
+      </div>
+
+      <!-- Decorative Background Circles & Rings -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div style="top:-36px; left:18%; width:96px; height:96px;" class="absolute rounded-full bg-sky-400"></div>
+        <div style="top:44px; left:9.5%; width:38px; height:38px;" class="absolute rounded-full bg-amber-400"></div>
+        <div style="top:17%; left:26.5%; width:82px; height:82px; border:9px solid #38BDF8;" class="absolute rounded-full"></div>
+        <div style="top:24%; left:7.5%; width:144px; height:144px;" class="absolute rounded-full bg-sky-400"></div>
+        <div style="top:46%; left:2.5%; width:42px; height:42px; border:6px solid #38BDF8;" class="absolute rounded-full"></div>
+        <div style="top:54%; left:18.5%; width:26px; height:26px;" class="absolute rounded-full bg-amber-400/90"></div>
+
+        <div style="top:-18px; right:33%; width:40px; height:40px;" class="absolute rounded-full bg-amber-400"></div>
+        <div style="top:-44px; right:12.5%; width:136px; height:136px;" class="absolute rounded-full bg-sky-400"></div>
+        <div style="top:58px; right:1.5%; width:112px; height:112px;" class="absolute rounded-full bg-amber-400"></div>
+        <div style="top:22%; right:28.5%; width:50px; height:50px;" class="absolute rounded-full bg-sky-400"></div>
+        <div style="top:32%; right:7.5%; width:132px; height:132px; border:12px solid #FACC15;" class="absolute rounded-full"></div>
+        <div style="top:53%; right:22%; width:30px; height:30px; border:5px solid #38BDF8;" class="absolute rounded-full"></div>
+      </div>
+
+      <!-- Center Hero Content -->
+      <div id="menu-hero-center" class="relative z-30 w-full max-w-2xl text-center my-auto py-4">
+        <h1 class="font-heading text-5xl sm:text-6xl font-extrabold tracking-tight text-blue-800 dark:text-blue-400">
+          Center Point
+        </h1>
+        <p id="menu-subtitle" class="mt-2.5 text-sm sm:text-base font-medium text-slate-700 dark:text-slate-300">
+          Measures of Central Tendency
+        </p>
+
+        <!-- Horizontal Row of 3 Core Hero Cards: Mean -> Median -> Mode -->
+        <div class="mt-6 flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-4 px-2">
+          <!-- 1. Mean Fair-Share Card (Blue) -->
+          <button type="button" tabindex="0"
+            onmouseenter="showHeroCardFocus(this, 'Mean', '(x̄ = Σx ÷ N)', 'The fair-share average: add all values together and divide equally by how many numbers there are.', '#1D5CE5')"
+            onmouseleave="hideHeroCardFocus()"
+            onfocus="showHeroCardFocus(this, 'Mean', '(x̄ = Σx ÷ N)', 'The fair-share average: add all values together and divide equally by how many numbers there are.', '#1D5CE5')"
+            onblur="hideHeroCardFocus()"
+            class="hero-slider-card relative w-36 sm:w-44 h-24 sm:h-28 z-[21]">
+            <div class="hero-card-visual">
+              <svg viewBox="0 0 180 120" class="w-full h-full drop-shadow-md">
+                <rect width="180" height="120" rx="22" fill="#1D5CE5"/>
+                <rect x="34" y="68" width="20" height="28" rx="5" fill="#FFFFFF" opacity="0.65"/>
+                <rect x="64" y="42" width="20" height="54" rx="5" fill="#FFFFFF" opacity="0.85"/>
+                <rect x="94" y="54" width="20" height="42" rx="5" fill="#FFFFFF" opacity="0.75"/>
+                <rect x="124" y="28" width="20" height="68" rx="5" fill="#FFFFFF"/>
+                <line x1="24" y1="54" x2="156" y2="54" stroke="#FACC15" stroke-width="4" stroke-dasharray="6 4"/>
+              </svg>
+            </div>
+          </button>
+
+          <!-- 2. Median Middle-Position Card (Emerald) -->
+          <button type="button" tabindex="0"
+            onmouseenter="showHeroCardFocus(this, 'Median', '(Md)', 'The exact middle value after arranging all numbers in order from lowest to highest.', '#16A34A')"
+            onmouseleave="hideHeroCardFocus()"
+            onfocus="showHeroCardFocus(this, 'Median', '(Md)', 'The exact middle value after arranging all numbers in order from lowest to highest.', '#16A34A')"
+            onblur="hideHeroCardFocus()"
+            class="hero-slider-card relative w-36 sm:w-44 h-24 sm:h-28 z-[22]">
+            <div class="hero-card-visual">
+              <svg viewBox="0 0 180 120" class="w-full h-full drop-shadow-md">
+                <rect width="180" height="120" rx="22" fill="#16A34A"/>
+                <rect x="28" y="64" width="18" height="32" rx="5" fill="#FFFFFF" opacity="0.6"/>
+                <rect x="54" y="52" width="18" height="44" rx="5" fill="#FFFFFF" opacity="0.75"/>
+                <rect x="81" y="38" width="18" height="58" rx="5" fill="#FACC15"/>
+                <rect x="108" y="28" width="18" height="68" rx="5" fill="#FFFFFF" opacity="0.75"/>
+                <rect x="134" y="18" width="18" height="78" rx="5" fill="#FFFFFF" opacity="0.6"/>
+              </svg>
+            </div>
+          </button>
+
+          <!-- 3. Mode Frequency Card (Amber) -->
+          <button type="button" tabindex="0"
+            onmouseenter="showHeroCardFocus(this, 'Mode', '(Mo)', 'The number that appears most often in the list—or No Mode if every value appears the same number of times.', '#FACC15')"
+            onmouseleave="hideHeroCardFocus()"
+            onfocus="showHeroCardFocus(this, 'Mode', '(Mo)', 'The number that appears most often in the list—or No Mode if every value appears the same number of times.', '#FACC15')"
+            onblur="hideHeroCardFocus()"
+            class="hero-slider-card relative w-36 sm:w-44 h-24 sm:h-28 z-[23]">
+            <div class="hero-card-visual">
+              <svg viewBox="0 0 180 120" class="w-full h-full drop-shadow-md">
+                <rect width="180" height="120" rx="22" fill="#FACC15"/>
+                <circle cx="52" cy="84" r="10" fill="#FFFFFF"/>
+                <circle cx="90" cy="84" r="10" fill="#1E293B"/>
+                <circle cx="90" cy="60" r="10" fill="#1E293B"/>
+                <circle cx="90" cy="36" r="10" fill="#1E293B"/>
+                <circle cx="128" cy="84" r="10" fill="#FFFFFF"/>
+                <circle cx="128" cy="60" r="10" fill="#FFFFFF"/>
+              </svg>
+            </div>
+          </button>
+        </div>
+
+        <!-- Online / Room Role Selection Grid -->
+        <div id="online-role-section" class="mt-7">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto">
+            <button id="role-btn-student" type="button" onclick="selectMenuRole('student')"
+              class="role-card group rounded-2xl border-2 border-sky-400 bg-white dark:bg-slate-900 p-5 flex flex-col items-center justify-center gap-2 shadow-sm hover:shadow-md hover:border-blue-600 transition">
+              <svg class="w-8 h-8 text-blue-700 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+              </svg>
+              <span class="text-base font-bold text-slate-900 dark:text-white">Student</span>
+            </button>
+
+            <button id="role-btn-teacher" type="button" onclick="selectMenuRole('teacher')"
+              class="role-card group rounded-2xl border-2 border-sky-400 bg-white dark:bg-slate-900 p-5 flex flex-col items-center justify-center gap-2 shadow-sm hover:shadow-md hover:border-blue-600 transition">
+              <svg class="w-8 h-8 text-blue-700 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="12" rx="2"/>
+                <path stroke-linecap="round" d="M8 20h8M12 16v4"/>
+              </svg>
+              <span class="text-base font-bold text-slate-900 dark:text-white">Teacher</span>
+            </button>
+          </div>
+
+          <!-- Student Sub-Menu -->
+          <div id="student-menu-panel" class="hidden max-w-md mx-auto mt-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-lg space-y-3 text-left">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Join Classroom Room
+            </label>
+            <div class="flex gap-2">
+              <input id="join-code-input" type="text" maxlength="5" placeholder="Enter 5-Letter Code"
+                oninput="this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '')"
+                onkeydown="if(event.key==='Enter') initiateStudentJoin()"
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-heading font-bold tracking-widest text-center uppercase text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button type="button" onclick="initiateStudentJoin()"
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+                Join
+              </button>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <span class="block text-xs text-slate-500 dark:text-slate-400">Practicing solo?</span>
+              <button type="button" onclick="openSoloCanvas('student')"
+                class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                Open Solo Manipulative
+              </button>
+            </div>
+          </div>
+
+          <!-- Teacher Sub-Menu -->
+          <div id="teacher-menu-panel" class="hidden max-w-md mx-auto mt-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-lg space-y-3.5 text-left">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Classroom Code</span>
+              <button type="button" onclick="regenerateClassCode(true)" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                New Code
+              </button>
+            </div>
+            <div id="teacher-code-display" class="py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-950 font-heading text-2xl font-extrabold tracking-[0.25em] text-center text-blue-700 dark:text-blue-400">
+              -----
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="launchTeacherClassroom()"
+                class="py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                Start Classroom
+              </button>
+              <button type="button" onclick="openSoloCanvas('teacher')"
+                class="py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-xs sm:text-sm transition">
+                Solo Board
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Offline Mode Direct Launcher -->
+        <div id="offline-direct-section" class="hidden mt-7">
+          <div class="max-w-sm mx-auto rounded-3xl bg-white/95 dark:bg-slate-900/95 border-2 border-blue-300 dark:border-blue-800 p-5 shadow-lg space-y-3">
+            <p class="text-xs text-slate-600 dark:text-slate-300">
+              Offline Mode is active. Launch the full interactive manipulative with local save slots and JSON export/import.
+            </p>
+            <button type="button" onclick="openSoloCanvas('solo')"
+              class="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md transition">
+              Launch Offline Manipulative
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Center Scroll Prompt to Lesson Guide (In-flow so it never overlaps role panels) -->
+      <div class="relative z-30 mt-6 flex justify-center">
+        <button type="button" onclick="scrollToLessonSection()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-300/80 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-sky-50 dark:hover:bg-slate-800 hover:border-sky-400 transition">
+          <span>Scroll down for Grade 8 Lesson, Quiz &amp; Scenarios</span>
+          <svg class="w-3.5 h-3.5 text-sky-500 animate-bounce" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== GRADE 8 LESSON MODULE (Below the Fold) ==================== -->
+    <section id="lesson-module-section" class="relative z-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-16 sm:py-20 px-4 sm:px-8">
+      <div class="max-w-5xl mx-auto space-y-12">
+
+        <!-- Lesson Header -->
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+          <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+            Grade 8 Mathematics
+          </span>
+          <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Measures of Central Tendency of Ungrouped Data
+          </h2>
+          <div class="inline-block rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-5 py-3 shadow-sm">
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Summarize raw ungrouped data using a single representative center—and see how Mean, Median, and Mode work in everyday situations.
+            </p>
+          </div>
+        </div>
+
+        <!-- Grade-Friendly Concept Explainer: Central Tendency vs. Ungrouped Data -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-3xl border border-sky-200 dark:border-sky-900/70 bg-sky-50/50 dark:bg-slate-950/60 p-5 space-y-1.5">
+            <div class="font-heading text-base font-bold text-sky-800 dark:text-sky-300">What is Central Tendency?</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              It is a single "center" number that describes what is <strong>typical</strong> or <strong>average</strong> in a whole group of numbers, so you don't have to read every single score one by one.
+            </p>
+          </div>
+
+          <div class="rounded-3xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/50 dark:bg-slate-950/60 p-5 space-y-1.5">
+            <div class="font-heading text-base font-bold text-indigo-800 dark:text-indigo-300">What is Ungrouped Data?</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              It is a raw list of individual numbers that have <strong>not</strong> been sorted into table ranges or brackets yet—for example, listing each friend's quiz score: <code>6, 8, 8, 9, 10</code>.
+            </p>
+          </div>
+
+          <div class="rounded-3xl border border-teal-200 dark:border-teal-900/70 bg-teal-50/50 dark:bg-slate-950/60 p-5 space-y-1.5">
+            <div class="font-heading text-base font-bold text-teal-800 dark:text-teal-300">How Are They Different?</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>Ungrouped data</strong> is the full list of raw numbers you collect, while a <strong>measure of central tendency</strong> is the one summary number (Mean, Median, or Mode) you calculate from that list.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Core Measures Cards (Bullet Points + Detailed LaTeX-Style Formula for Mean) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Mean Card -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-800 p-6 bg-slate-50/70 dark:bg-slate-950/60 space-y-3">
+            <div class="font-heading text-lg font-bold text-blue-700 dark:text-blue-400">1. Mean (<em>x̄</em>)</div>
+
+            <!-- Clean Fraction Formula -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/70 p-3 text-center">
+              <div class="inline-flex items-center gap-2.5 font-serif text-base sm:text-lg text-slate-900 dark:text-white">
+                <span class="italic font-bold">x̄</span>
+                <span>=</span>
+                <span class="inline-flex flex-col items-center leading-tight">
+                  <span class="border-b border-slate-800 dark:border-slate-200 px-2 pb-0.5 text-sm sm:text-base">
+                    &Sigma;<span class="italic">x</span>
+                  </span>
+                  <span class="pt-0.5 text-sm sm:text-base italic">N</span>
+                </span>
+                <span>=</span>
+                <span class="inline-flex flex-col items-center leading-tight">
+                  <span class="border-b border-slate-800 dark:border-slate-200 px-2 pb-0.5 text-xs sm:text-sm">
+                    <span class="italic">x</span><sub>1</sub> + <span class="italic">x</span><sub>2</sub> + ... + <span class="italic">x<sub>N</sub></span>
+                  </span>
+                  <span class="pt-0.5 text-sm sm:text-base italic">N</span>
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                &Sigma;<em>x</em> = sum of all values &nbsp;|&nbsp; <em>N</em> = total count of items
+              </div>
+            </div>
+
+            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <li>Known as the <strong>"Fair-Share" Average</strong>.</li>
+              <li>Add all the numbers together, then divide by how many numbers there are.</li>
+              <li>Works best when numbers are close together, but gets pulled by extreme highs or lows.</li>
+            </ul>
+          </div>
+
+          <!-- Median Card -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-800 p-6 bg-slate-50/70 dark:bg-slate-950/60 space-y-3">
+            <div class="font-heading text-lg font-bold text-emerald-700 dark:text-emerald-400">2. Median (<em>Md</em>)</div>
+            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <li>Known as the <strong>"Exact Middle"</strong> number.</li>
+              <li><strong>Always arrange</strong> the numbers from lowest to highest first.</li>
+              <li>If <em>N</em> is odd, pick the center number. If <em>N</em> is even, add the two middle numbers and divide by 2.</li>
+              <li>Stays steady even when there is one unusually large or small value.</li>
+            </ul>
+          </div>
+
+          <!-- Mode Card -->
+          <div class="rounded-3xl border border-slate-200 dark:border-slate-800 p-6 bg-slate-50/70 dark:bg-slate-950/60 space-y-3">
+            <div class="font-heading text-lg font-bold text-amber-600 dark:text-amber-400">3. Mode (<em>Mo</em>)</div>
+            <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <li>Known as the <strong>"Most Popular"</strong> value—the number that repeats the most.</li>
+              <li>A list can have <strong>1 mode</strong> (Unimodal), <strong>2 modes</strong> (Bimodal), <strong>3+ modes</strong> (Multimodal), or <strong>No Mode</strong>.</li>
+              <li>If no number repeats, write <strong>"No Mode"</strong>—never write 0 unless 0 itself is the repeating number.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Worked Example Before Quick Comparison Guide -->
+        <div class="rounded-3xl border-2 border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-slate-950/70 p-6 sm:p-8 space-y-4">
+          <div class="space-y-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">Worked Example</span>
+              <h3 class="font-heading text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+                Finding Mean, Median, and Mode Step-by-Step
+              </h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-block px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+                Raw Quiz Scores (N = 5): 9, 6, 8, 10, 8
+              </span>
+              <span class="inline-block px-3.5 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                Mean = 8.2 &nbsp;|&nbsp; Median = 8 &nbsp;|&nbsp; Mode = 8
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              <div class="font-heading font-bold text-blue-700 dark:text-blue-400">Step A: Mean (x̄)</div>
+              <p class="text-slate-600 dark:text-slate-300">Add all 5 scores, then divide by 5:</p>
+              <div class="font-mono text-xs bg-slate-50 dark:bg-slate-950 p-2 rounded-xl text-slate-800 dark:text-slate-200">
+                x̄ = (9 + 6 + 8 + 10 + 8) ÷ 5<br/>
+                x̄ = 41 ÷ 5 = <strong>8.2</strong>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              <div class="font-heading font-bold text-emerald-700 dark:text-emerald-400">Step B: Median (Md)</div>
+              <p class="text-slate-600 dark:text-slate-300">Arrange from lowest to highest first:</p>
+              <div class="font-mono text-xs bg-slate-50 dark:bg-slate-950 p-2 rounded-xl text-slate-800 dark:text-slate-200">
+                6, 8, [<strong>8</strong>], 9, 10<br/>
+                Middle (3rd) score = <strong>8</strong>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+              <div class="font-heading font-bold text-amber-600 dark:text-amber-400">Step C: Mode (Mo)</div>
+              <p class="text-slate-600 dark:text-slate-300">Look for the score that appears most often:</p>
+              <div class="font-mono text-xs bg-slate-50 dark:bg-slate-950 p-2 rounded-xl text-slate-800 dark:text-slate-200">
+                <strong>8</strong> appears twice (2×)<br/>
+                Mode = <strong>8</strong> (Unimodal)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Comparison Table -->
+        <div class="rounded-3xl border-2 border-slate-200 dark:border-slate-800 p-6 sm:p-8 bg-slate-50/50 dark:bg-slate-950/50 space-y-4">
+          <h3 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Quick Comparison Guide</h3>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 dark:bg-slate-800 font-bold text-slate-800 dark:text-slate-100">
+                <tr>
+                  <th class="p-3.5">Measure</th>
+                  <th class="p-3.5">Core Meaning</th>
+                  <th class="p-3.5">Must Order?</th>
+                  <th class="p-3.5">Outlier Impact</th>
+                  <th class="p-3.5">Best Used When...</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                <tr>
+                  <td class="p-3.5 font-bold text-blue-600 dark:text-blue-400">Mean (x̄)</td>
+                  <td class="p-3.5">Arithmetic average ("fair share")</td>
+                  <td class="p-3.5">No</td>
+                  <td class="p-3.5 text-rose-600 dark:text-rose-400 font-semibold">Yes (pulled by extremes)</td>
+                  <td class="p-3.5">Data has no extreme outliers</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold text-emerald-600 dark:text-emerald-400">Median (Md)</td>
+                  <td class="p-3.5">Exact physical middle value</td>
+                  <td class="p-3.5 font-semibold">Yes</td>
+                  <td class="p-3.5 text-emerald-600 dark:text-emerald-400 font-semibold">No (stays steady)</td>
+                  <td class="p-3.5">Data has extreme highs or lows</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold text-amber-600 dark:text-amber-400">Mode (Mo)</td>
+                  <td class="p-3.5">Most frequent / popular value</td>
+                  <td class="p-3.5">Helpful</td>
+                  <td class="p-3.5 text-emerald-600 dark:text-emerald-400 font-semibold">No (unaffected)</td>
+                  <td class="p-3.5">Finding popularity or categories</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- One-Click Scenarios Launcher (Unnumbered) -->
+        <div class="rounded-3xl border-2 border-sky-300 dark:border-sky-800 bg-sky-50/50 dark:bg-slate-950/80 p-6 sm:p-8 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">Interactive Practice</span>
+            <h3 class="font-heading text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
+              Scenarios
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Click any scenario below to open it directly inside the manipulative lab.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+            <button type="button" onclick="launchPresetFromMenu('priming_quiz')"
+              class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-left space-y-1 transition shadow-sm">
+              <div class="font-heading font-bold text-sm text-blue-600 dark:text-blue-400">Quiz of 5 Friends</div>
+              <div class="text-slate-600 dark:text-slate-300">Scores: 6, 8, 8, 9, 10</div>
+            </button>
+
+            <button type="button" onclick="launchPresetFromMenu('pagasa_heat')"
+              class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-left space-y-1 transition shadow-sm">
+              <div class="font-heading font-bold text-sm text-amber-600 dark:text-amber-400">PAGASA Heat Index (°C)</div>
+              <div class="text-slate-600 dark:text-slate-300">Temperatures: 39, 41, 38, 42, 40, 43</div>
+            </button>
+
+            <button type="button" onclick="launchPresetFromMenu('allowance_outlier')"
+              class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-500 text-left space-y-1 transition shadow-sm">
+              <div class="font-heading font-bold text-sm text-rose-600 dark:text-rose-400">Allowance Outlier Case (₱)</div>
+              <div class="text-slate-600 dark:text-slate-300">Allowances: ₱50, ₱60, ₱50, ₱55, ₱65, ₱50, ₱300</div>
+            </button>
+
+            <button type="button" onclick="launchPresetFromMenu('pandesal_multimodal')"
+              class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left space-y-1 transition shadow-sm">
+              <div class="font-heading font-bold text-sm text-emerald-600 dark:text-emerald-400">Aling Rosa's Pandesal</div>
+              <div class="text-slate-600 dark:text-slate-300">Packs: 4, 2, 5, 3, 2, 6, 5, 3</div>
+            </button>
+
+            <button type="button" onclick="launchPresetFromMenu('slipper_sizes')"
+              class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 text-left space-y-1 transition shadow-sm">
+              <div class="font-heading font-bold text-sm text-purple-600 dark:text-purple-400">Sari-Sari Slipper Sizes</div>
+              <div class="text-slate-600 dark:text-slate-300">Sizes: 7, 8, 6, 8, 9, 8, 7, 10, 8</div>
+            </button>
+
+            <button type="button" onclick="launchPresetFromMenu('chat_assessment')"
+              class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-500 text-left space-y-1 transition shadow-sm">
+              <div class="font-heading font-bold text-sm text-sky-600 dark:text-sky-400">Daily Chats Seatwork</div>
+              <div class="text-slate-600 dark:text-slate-300">Chats: 12, 15, 18, 15, 20, 10, 15, 15</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 10-Item Randomized Quiz Launcher Card -->
+        <div class="rounded-3xl border-2 border-indigo-300 dark:border-indigo-800 bg-indigo-50/40 dark:bg-slate-950/80 p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">Assessment</span>
+              <h3 class="font-heading text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
+                Test your knowledge!
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Try 10 random questions.
+              </p>
+            </div>
+            <button id="toggle-lesson-quiz-btn" type="button" onclick="openLessonQuizModal()"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-md transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 112.97 2.97L7.5 19.79 3 21l1.21-4.5L16.862 4.487z"/>
+              </svg>
+              <span>Take Quiz</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Confetti Canvas Overlay for Passing Quiz -->
+    <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-[120] hidden"></canvas>
+
+    <!-- Fixed Bottom-Center Overlay Button: Back to Top -->
+    <button id="back-to-top-overlay-btn" type="button" onclick="scrollToMenuTop()"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-[90] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-2xl border border-white/20 transition-all duration-300 ease-out hover:-translate-y-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+      </svg>
+      <span>Back to Top</span>
+    </button>
+  </div>
+
+  <script>
+    window.showHeroCardFocus = window.showHeroCardFocus || function () {};
+    window.hideHeroCardFocus = window.hideHeroCardFocus || function () {};
+  </script>
+
+  <!-- ==================== 2. WORKSPACE SCREEN ==================== -->
+  <div id="workspace-screen" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Left: Back, Editable Dataset Title, Classroom/Offline Pill -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="requestLeaveWorkspace()" title="Back to Main Menu"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <input id="workspace-title-input" type="text" value="Untitled Dataset"
+          oninput="handleTitleChange(this.value)"
+          class="font-heading text-lg sm:text-xl font-bold bg-transparent border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-blue-500 rounded-lg px-2 py-0.5 w-40 sm:w-56 focus:outline-none truncate" />
+
+        <!-- JSON Classroom Code Pill -->
+        <button id="workspace-room-pill" type="button" onclick="openJsonSyncModal()" title="Open JSON Classroom Sync Hub"
+          class="hidden items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="workspace-room-pill-text">Room: -----</span>
+        </button>
+
+        <!-- Offline Mode Pill -->
+        <div id="workspace-offline-pill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          <span>Offline Mode</span>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-add-point" type="button" onclick="openAddDataPointModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:pointer-events-none text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>
+          <span>Add Data</span>
+        </button>
+
+        <button type="button" onclick="openPresetsModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span>Scenarios</span>
+        </button>
+
+        <!-- JSON Sync Hub Button (Only shown when in a Classroom Room) -->
+        <button id="btn-json-sync-hub" type="button" onclick="openJsonSyncModal()" title="Classroom Sync Packet"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-semibold transition">
+          <span>{ JSON Sync }</span>
+        </button>
+
+        <!-- Teacher Freeze / Lock Quick Button -->
+        <button id="btn-freeze-toggle" type="button" onclick="toggleTeacherFreeze()" title="Freeze / Lock Student Board"
+          class="hidden w-9 h-9 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300 items-center justify-center transition">
+          <span id="freeze-icon-slot"></span>
+        </button>
+
+        <button id="btn-clear-board" type="button" onclick="openClearBoardModal()" title="Reset Dataset"
+          class="w-9 h-9 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 disabled:opacity-40 disabled:pointer-events-none text-rose-600 dark:text-rose-400 inline-flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/>
+          </svg>
+        </button>
+
+        <button type="button" onclick="openSaveLoadModal()" title="Save & Load Datasets"
+          class="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Manipulative Viewport -->
+    <main id="canvas-viewport" class="relative flex-1 overflow-auto thin-scroll p-4 sm:p-6 pb-48">
+
+      <!-- Sub-Toolbar Row: View Switcher + Differentiation Toggle + Outlier Warning -->
+      <div class="max-w-5xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-2.5">
+
+        <!-- 3 Manipulative Lab Modes (Mean, Median, Mode) -->
+        <div class="inline-flex flex-wrap items-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-1 gap-1 text-xs font-bold">
+          <button type="button" data-lab-tab="mean" onclick="setLabTab('mean')"
+            class="lab-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white shadow-sm transition">
+            Mean
+          </button>
+          <button type="button" data-lab-tab="median" onclick="setLabTab('median')"
+            class="lab-tab-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Median
+          </button>
+          <button type="button" data-lab-tab="mode" onclick="setLabTab('mode')"
+            class="lab-tab-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Mode
+          </button>
+        </div>
+
+        <!-- Right: Scaffolded Step Guide Toggle + Theme + Help -->
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btn-scaffold-toggle" type="button" onclick="toggleScaffoldMode()"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm transition">
+            Step Guide: OFF
+          </button>
+          <button type="button" onclick="toggleDarkMode()" title="Toggle Light / Dark Mode"
+            class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+            <span class="theme-icon-slot text-slate-700 dark:text-slate-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+            </span>
+          </button>
+          <button type="button" onclick="openCanvasHelpModal()" title="How To Use Center Point"
+            class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-xs text-slate-700 dark:text-slate-200 transition">
+            ?
+          </button>
+        </div>
+      </div>
+
+      <!-- Student Permission / Frozen Status Banner -->
+      <div id="student-permission-banner" class="hidden max-w-5xl mx-auto mb-3 items-center justify-between gap-2 px-4 py-2 rounded-2xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="student-permission-banner-text">View Only Mode</span>
+        </div>
+        <button type="button" onclick="openJsonSyncModal()" class="underline font-bold">Paste Teacher JSON</button>
+      </div>
+
+      <!-- Teacher Collapsible Room Permissions Overlay -->
+      <div id="room-permissions-panel" class="hidden fixed top-28 right-4 z-20 w-72 sm:w-80 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-emerald-200 dark:border-emerald-900 shadow-xl overflow-hidden">
+        <button type="button" onclick="togglePermissionsDrawer()"
+          class="w-full px-4 py-3 bg-emerald-50/90 dark:bg-emerald-950/60 flex items-center justify-between text-left">
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            ROOM PERMISSIONS
+          </span>
+          <span id="permissions-chevron" class="text-xs text-slate-500">▶</span>
+        </button>
+
+        <div id="room-permissions-body" class="hidden p-3.5 space-y-2 max-h-[65vh] overflow-y-auto thin-scroll">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1 mb-1">
+            Control student access in this JSON room:
+          </div>
+
+          <button type="button" data-perm="view_only" onclick="setRoomPermission('view_only')"
+            class="perm-option-card w-full text-left p-3 rounded-xl border-2 border-emerald-500 ring-4 ring-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/30 flex items-start gap-3 transition">
+            <div>
+              <div class="text-sm font-bold text-slate-900 dark:text-white">View Only</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Watch teacher's dataset &amp; animations live.</div>
+            </div>
+          </button>
+
+          <button type="button" data-perm="explore_only" onclick="setRoomPermission('explore_only')"
+            class="perm-option-card w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 flex items-start gap-3 transition">
+            <div>
+              <div class="text-sm font-bold text-slate-900 dark:text-white">Explore &amp; Interpret</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Dataset locked; students test Pour/Sort &amp; submit Data Detective answers.</div>
+            </div>
+          </button>
+
+          <button type="button" data-perm="full_collab" onclick="setRoomPermission('full_collab')"
+            class="perm-option-card w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 flex items-start gap-3 transition">
+            <div>
+              <div class="text-sm font-bold text-slate-900 dark:text-white">Full Collaboration</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Students can edit bars, inject outliers, and sync back via JSON.</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Manipulative Stage Card -->
+      <div class="max-w-5xl mx-auto space-y-4">
+
+        <!-- Live Summary Metrics Strip (Mean, Median, Mode + Outlier Distortion Alert) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Mean Card -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-blue-200 dark:border-blue-900/70 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Mean (x̄ = Σx ÷ N)</div>
+              <div id="stat-mean-val" class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">—</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-heading font-black text-lg">
+              x̄
+            </div>
+          </div>
+
+          <!-- Median Card -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-200 dark:border-emerald-900/70 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Median (Md)</div>
+              <div id="stat-median-val" class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">—</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-heading font-black text-base">
+              Md
+            </div>
+          </div>
+
+          <!-- Mode Card -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-amber-200 dark:border-amber-900/70 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Mode (Mo)</div>
+              <div id="stat-mode-val" class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">—</div>
+              <div id="stat-mode-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Empty dataset</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-heading font-black text-base">
+              Mo
+            </div>
+          </div>
+        </div>
+
+        <!-- Outlier Distortion Banner (Automatically Appears When Extreme Value Skews Mean) -->
+        <div id="outlier-alert-banner" class="hidden rounded-2xl border-2 border-rose-300 dark:border-rose-800 bg-rose-50/90 dark:bg-rose-950/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5 text-rose-800 dark:text-rose-200">
+            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-bold uppercase tracking-wider text-[10px]">Outlier Alert</span>
+            <span id="outlier-alert-text" class="font-semibold">An extreme value is pulling the Mean away from the typical cluster! Median stays steady.</span>
+          </div>
+          <button type="button" onclick="setLabTab('median')" class="text-rose-700 dark:text-rose-300 font-bold underline">
+            Compare with Median →
+          </button>
+        </div>
+
+        <!-- Interactive Board Container -->
+        <div id="interactive-board-card" class="rounded-3xl border-2 border-slate-300 dark:border-slate-700 data-grid-light shadow-lg p-5 sm:p-7 min-h-[380px] flex flex-col justify-between relative overflow-hidden">
+          <!-- Dynamic Board Content Injected Here -->
+          <div id="lab-stage-content" class="flex-1 flex flex-col justify-between"></div>
+        </div>
+
+        <!-- Separate Raw Data Container Below the Chart Card -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 mb-8 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Raw Data
+              </span>
+              <span id="raw-n-pill" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                N = 0
+              </span>
+              <span class="text-[11px] text-slate-400">Click any value to edit or remove</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="injectOutlierPoint()"
+                class="px-3 py-1.5 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-100 transition">
+                + Inject Outlier
+              </button>
+              <button type="button" onclick="readStatsAloud()" title="Read Results Aloud"
+                class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-800 text-white hover:bg-slate-800 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="raw-data-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Bottom Collapsible "Solution" Drawer -->
+    <section id="bottom-detective-dock" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-5xl rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden transition-all duration-300">
+      <button type="button" onclick="toggleDetectiveDrawer()"
+        class="w-full px-5 py-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+        <div class="flex items-center gap-2.5">
+          <span class="font-heading text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">
+            SOLUTION
+          </span>
+          <span id="detective-badge-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            Order → Count → Compute
+          </span>
+        </div>
+        <span id="detective-drawer-toggle-label" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          Expand ▲
+        </span>
+      </button>
+
+      <div id="detective-body-wrapper" class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out">
+        <div class="overflow-hidden">
+          <div class="border-t border-slate-200 dark:border-slate-800 p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 max-h-[52vh] overflow-y-auto thin-scroll text-xs">
+
+            <!-- Left: Order -> Count -> Compute Breakdown -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-2.5">
+              <div class="font-heading font-bold text-sm text-slate-900 dark:text-white">Step-by-Step Computation</div>
+              <div id="step-breakdown-content" class="space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed"></div>
+            </div>
+
+            <!-- Right: Real-Life Decision Justification (Syncs via JSON) -->
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-heading font-bold text-sm text-slate-900 dark:text-white">Best Representative Measure</span>
+                <select id="best-measure-select" onchange="handleJustificationChange()"
+                  class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold text-xs">
+                  <option value="Mean">Mean (x̄)</option>
+                  <option value="Median">Median (Md)</option>
+                  <option value="Mode">Mode (Mo)</option>
+                </select>
+              </div>
+              <textarea id="interpretation-textarea" rows="2" placeholder="Write a 1–2 sentence interpretation explaining why this measure best represents the dataset..."
+                oninput="handleJustificationChange()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              <div id="detective-sync-footer" class="hidden items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Included automatically in Classroom Sync.</span>
+                <button type="button" onclick="openJsonSyncModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs">
+                  Sync JSON Packet
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Focused 10-Item Quiz Modal Dialog -->
+  <div id="lesson-quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3.5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Assessment</span>
+          <h2 class="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Test your knowledge!</h2>
+        </div>
+        <button type="button" onclick="closeModal('lesson-quiz-modal')" title="Close Quiz"
+          class="w-8 h-8 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div id="lesson-quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- JSON Classroom Synchronization Modal (Teacher Broadcast & Student Import/Export) -->
+  <div id="json-sync-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 max-h-[88vh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="font-heading text-xl font-extrabold text-slate-900 dark:text-white">JSON Classroom Synchronization</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Instant JSON state sync across browser tabs + portable JSON Sync Packets for offline/low-bandwidth classrooms.
+          </p>
+        </div>
+        <button type="button" onclick="closeModal('json-sync-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="rounded-2xl border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/60 dark:bg-emerald-950/30 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Active Room:</span>
+          <span id="sync-modal-room-label" class="font-heading font-extrabold text-base ml-1 text-slate-900 dark:text-white">SOLO</span>
+        </div>
+        <span id="sync-modal-status-text" class="text-emerald-700 dark:text-emerald-400 font-semibold">Ready for JSON Sync</span>
+      </div>
+
+      <!-- Live JSON Packet Inspector / Paste Box -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-slate-700 dark:text-slate-200">Classroom State JSON Packet</label>
+          <button type="button" onclick="copyJsonPacketToClipboard()" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+            Copy JSON Packet
+          </button>
+        </div>
+        <textarea id="json-sync-textarea" rows="7" spellcheck="false"
+          class="w-full p-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadSyncPacketFile()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            Export .json Packet
+          </button>
+          <label class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer">
+            Import .json File
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importBoardJson(event); closeModal('json-sync-modal');" />
+          </label>
+        </div>
+
+        <button type="button" onclick="applyPastedJsonPacket()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+          Apply Pasted JSON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Data Point Modal -->
+  <div id="data-point-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="data-point-modal-title" class="font-heading text-xl font-bold text-slate-900 dark:text-white">Add Data Value</h2>
+        <button type="button" onclick="closeModal('data-point-modal')" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Label (Optional — e.g., Student Name or Day)</label>
+          <input id="dp-label-input" type="text" maxlength="16" placeholder="e.g., Ana or Mon"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Numeric Value</label>
+          <input id="dp-value-input" type="number" step="any" placeholder="Enter a number (e.g., 8 or 50)"
+            onkeydown="if(event.key==='Enter') saveDataPointFromModal()"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      <div class="flex justify-between gap-2 pt-2">
+        <button id="dp-delete-btn" type="button" onclick="deleteEditingDataPoint()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold">Delete</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeModal('data-point-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+          <button type="button" onclick="saveDataPointFromModal()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save Value</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scenarios Picker Modal -->
+  <div id="presets-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 max-h-[86vh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Scenarios</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Load any practice dataset onto the manipulative board.</p>
+        </div>
+        <button type="button" onclick="closeModal('presets-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <button type="button" onclick="applyLessonPreset('priming_quiz'); closeModal('presets-modal');"
+          class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-500 text-left space-y-1 transition">
+          <div class="font-heading font-bold text-sm text-blue-600">Quiz of 5 Friends</div>
+          <div class="text-slate-500">Scores: 6, 8, 8, 9, 10</div>
+        </button>
+
+        <button type="button" onclick="applyLessonPreset('pagasa_heat'); closeModal('presets-modal');"
+          class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 text-left space-y-1 transition">
+          <div class="font-heading font-bold text-sm text-amber-600">PAGASA Heat Index (°C)</div>
+          <div class="text-slate-500">Temperatures: 39, 41, 38, 42, 40, 43</div>
+        </button>
+
+        <button type="button" onclick="applyLessonPreset('allowance_outlier'); closeModal('presets-modal');"
+          class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-rose-500 text-left space-y-1 transition">
+          <div class="font-heading font-bold text-sm text-rose-600">Allowance Outlier Case (₱)</div>
+          <div class="text-slate-500">Allowances: ₱50, ₱60, ₱50, ₱55, ₱65, ₱50, ₱300</div>
+        </button>
+
+        <button type="button" onclick="applyLessonPreset('pandesal_multimodal'); closeModal('presets-modal');"
+          class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left space-y-1 transition">
+          <div class="font-heading font-bold text-sm text-emerald-600">Aling Rosa's Pandesal</div>
+          <div class="text-slate-500">Packs: 4, 2, 5, 3, 2, 6, 5, 3</div>
+        </button>
+
+        <button type="button" onclick="applyLessonPreset('slipper_sizes'); closeModal('presets-modal');"
+          class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-purple-500 text-left space-y-1 transition">
+          <div class="font-heading font-bold text-sm text-purple-600">Sari-Sari Slipper Sizes</div>
+          <div class="text-slate-500">Sizes: 7, 8, 6, 8, 9, 8, 7, 10, 8</div>
+        </button>
+
+        <button type="button" onclick="applyLessonPreset('chat_assessment'); closeModal('presets-modal');"
+          class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-sky-500 text-left space-y-1 transition">
+          <div class="font-heading font-bold text-sm text-sky-600">Daily Chats Seatwork</div>
+          <div class="text-slate-500">Chats: 12, 15, 18, 15, 20, 10, 15, 15</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Name Prompt Modal -->
+  <div id="student-name-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Join Room <span id="pending-room-code-label" class="text-blue-600">-----</span></h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enter your name or group name (Data Detectives).</p>
+        </div>
+        <button type="button" onclick="closeModal('student-name-modal')" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+      </div>
+      <input id="student-name-input" type="text" maxlength="24" placeholder="e.g., Group 1 — Data Detectives"
+        onkeydown="if(event.key==='Enter') confirmStudentNameAndJoin()"
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('student-name-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="confirmStudentNameAndJoin()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Enter Lab</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lab Help Modal -->
+  <div id="canvas-help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h2 class="font-heading text-xl font-extrabold text-slate-900 dark:text-white">How To Use Center Point</h2>
+        <button type="button" onclick="closeModal('canvas-help-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-1">
+          <div class="font-heading font-bold text-sm text-blue-600">1. Mean Fair-Share Deck</div>
+          <p class="text-slate-600 dark:text-slate-300">Click <strong>Pour / Equalize</strong> to reveal the slider, then drag from 0% to 100% to watch tall bars share their extra height equally with shorter bars until all reach x̄.</p>
+        </div>
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-1">
+          <div class="font-heading font-bold text-sm text-emerald-600">2. Median Line-Up Rail</div>
+          <p class="text-slate-600 dark:text-slate-300">Drag the number cards into order yourself or click <strong>Sort Ascending</strong>. Single centers highlight in green; dual centers highlight in yellow with the averaged green Median box below.</p>
+        </div>
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-1">
+          <div class="font-heading font-bold text-sm text-amber-600">3. Mode Frequency Stacks</div>
+          <p class="text-slate-600 dark:text-slate-300">Inspect stacked frequency towers to spot Unimodal, Bimodal, Multimodal, or <strong>No Mode</strong> datasets at a glance.</p>
+        </div>
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-1">
+          <div class="font-heading font-bold text-sm text-purple-600">4. Raw Data &amp; Solution Drawer</div>
+          <p class="text-slate-600 dark:text-slate-300">Add up to 30 values in the Raw Data card, toggle <strong>Step Guide</strong> for hints, or expand <strong>Solution</strong> at the bottom to review every step.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="closeModal('canvas-help-modal')" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About & Curriculum Help Modal -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-7 space-y-4 max-h-[88vh] overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h2 class="font-heading text-2xl font-extrabold text-slate-900 dark:text-white">About Center Point</h2>
+        <button type="button" onclick="closeModal('help-modal')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <strong>Center Point</strong> is an interactive Grade 8 Mathematics manipulative designed to help students visualize, compute, and interpret the <strong>Mean, Median, and Mode of Ungrouped Data</strong>.
+      </p>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/70 dark:bg-slate-950/50 text-xs space-y-2">
+        <div class="font-heading font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Creators</div>
+        <ul class="space-y-2 text-slate-700 dark:text-slate-300">
+          <li>
+            <a href="https://www.facebook.com/johnrllenes" target="_blank" rel="noopener noreferrer"
+              class="font-bold text-blue-700 dark:text-blue-400 hover:underline">John Resmar Llenes</a>
+            <span> — Lead Project Manager, Programmer</span>
+          </li>
+          <li>
+            <a href="https://www.facebook.com/angelmae.sereno.32" target="_blank" rel="noopener noreferrer"
+              class="font-bold text-blue-700 dark:text-blue-400 hover:underline">Angel Mae Sereno</a>
+            <span> — UI/UX &amp; Visual Systems Designer</span>
+          </li>
+          <li>
+            <a href="https://www.facebook.com/mark.cortes.780778" target="_blank" rel="noopener noreferrer"
+              class="font-bold text-blue-700 dark:text-blue-400 hover:underline">Mark Abundio Cortes III</a>
+            <span> — Competency &amp; Lesson Designer</span>
+          </li>
+          <li>
+            <a href="https://www.facebook.com/justin.baring.92" target="_blank" rel="noopener noreferrer"
+              class="font-bold text-blue-700 dark:text-blue-400 hover:underline">Justin Baring</a>
+            <span> — Quiz Master, QA Tester</span>
+          </li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50/70 dark:bg-slate-950/50 text-xs space-y-1.5">
+        <div class="font-heading font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Learning Goals</div>
+        <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+          <li>Understand and tell apart the mean, median, and mode.</li>
+          <li>Compute the mean, median, and mode of ungrouped data accurately.</li>
+          <li>Choose which measure best represents a real-life dataset.</li>
+        </ul>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="closeModal('help-modal')" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Workspace Modal -->
+  <div id="leave-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <h2 id="leave-modal-title" class="font-heading text-xl font-bold text-slate-900 dark:text-white">Leave Manipulative Lab?</h2>
+      <p id="leave-modal-desc" class="text-xs text-slate-500 dark:text-slate-400">Would you like to save your dataset before returning to the Main Menu?</p>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('leave-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="closeModal('leave-modal'); openSaveLoadModal();" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save</button>
+        <button type="button" onclick="confirmLeaveWorkspace()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Board Confirmation Modal -->
+  <div id="clear-board-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <h2 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Reset Dataset?</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">This will clear the current values back to an empty dataset.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('clear-board-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="confirmClearBoard()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Load Datasets Modal -->
+  <div id="saveload-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Saved Datasets</h2>
+        <button type="button" onclick="closeModal('saveload-modal')" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="save-slots-container" class="space-y-2.5"></div>
+      <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2">
+        <button type="button" onclick="exportBoardJson()"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition">
+          <span>Save JSON to Device</span>
+        </button>
+        <label id="load-json-device-btn"
+          class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition">
+          <span>Load JSON from Device</span>
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importBoardJson(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Cache & Portable App Modal -->
+  <div id="offline-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Offline Access</h2>
+        <button type="button" onclick="closeModal('offline-modal')" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-900 dark:text-white">Browser Offline Cache</span>
+          <span id="offline-cache-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Not Cached</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Store a local snapshot of Center Point inside this browser for offline classroom use.
+        </p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="saveAppToOfflineCache()" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save Offline Copy</button>
+          <button id="delete-offline-cache-btn" type="button" onclick="deleteAppOfflineCache()" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold">Delete</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">Portable Offline-Only App File</div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Download <strong>Center-Point-Offline.html</strong> locked strictly to Offline Mode with zero internet required.
+        </p>
+        <button type="button" onclick="downloadStandaloneAppFile()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+          Download Offline File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom-Right Accessibility Button & Panel -->
+  <button id="a11y-fab-btn" type="button" onclick="toggleA11yPanel()" title="Accessibility Settings"
+    class="fixed bottom-4 right-4 z-[95] w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl flex items-center justify-center transition">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="2"/>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 9h16M12 9v5m0 0l-3 6m3-6l3 6"/>
+    </svg>
+  </button>
+
+  <div id="a11y-panel" class="hidden fixed bottom-20 right-4 z-[95] w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 space-y-3 text-xs">
+    <div class="flex items-center justify-between">
+      <span class="font-heading font-bold text-sm text-slate-900 dark:text-white">Accessibility</span>
+      <button type="button" onclick="toggleA11yPanel()" class="text-slate-400 font-bold">✕</button>
+    </div>
+
+    <div>
+      <label class="block font-semibold text-slate-500 mb-1">Color Vision Filter</label>
+      <select onchange="setColorblindFilter(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-semibold">
+        <option value="none">Standard Vision</option>
+        <option value="protanopia">Protanopia (Red-Weak)</option>
+        <option value="deuteranopia">Deuteranopia (Green-Weak)</option>
+        <option value="tritanopia">Tritanopia (Blue-Yellow)</option>
+        <option value="grayscale">High-Contrast Grayscale</option>
+      </select>
+    </div>
+
+    <label class="flex items-center justify-between cursor-pointer">
+      <span class="font-semibold">High Contrast</span>
+      <input type="checkbox" onchange="document.body.classList.toggle('a11y-high-contrast', this.checked)" class="rounded" />
+    </label>
+
+    <label class="flex items-center justify-between cursor-pointer">
+      <span class="font-semibold">Larger Text</span>
+      <input type="checkbox" onchange="document.body.classList.toggle('a11y-large-text', this.checked)" class="rounded" />
+    </label>
+
+    <label class="flex items-center justify-between cursor-pointer">
+      <span class="font-semibold">Reduced Motion</span>
+      <input type="checkbox" onchange="document.body.classList.toggle('a11y-reduced-motion', this.checked)" class="rounded" />
+    </label>
+  </div>
+
+  <!-- Global Notification Toast -->
+  <div id="toast-banner" class="hidden fixed bottom-6 right-20 z-[9999] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border border-slate-700"></div>
+
+  <!-- ==================== 4. APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // ==================== LESSON PRESETS (FROM MODULE 10 GUIDE) ====================
+    const LESSON_PRESETS = {
+      priming_quiz: {
+        title: '5-Friend Quiz Scores (10-Item)',
+        unit: '',
+        bestMeasure: 'Median',
+        interpretation: 'All three measures cluster closely around 8 out of 10, showing that 8 is the typical quiz score of the group.',
+        points: [
+          { id: 'p1', label: 'Friend 1', value: 6 },
+          { id: 'p2', label: 'Friend 2', value: 8 },
+          { id: 'p3', label: 'Friend 3', value: 8 },
+          { id: 'p4', label: 'Friend 4', value: 9 },
+          { id: 'p5', label: 'Friend 5', value: 10 },
+        ],
+      },
+      pagasa_heat: {
+        title: 'PAGASA Afternoon Heat Index (°C)',
+        unit: '°C',
+        bestMeasure: 'Mean',
+        interpretation: 'Both the Mean and Median are 40.5°C, and every day had a unique reading so there is No Mode.',
+        points: [
+          { id: 'p1', label: 'Day 1', value: 39 },
+          { id: 'p2', label: 'Day 2', value: 41 },
+          { id: 'p3', label: 'Day 3', value: 38 },
+          { id: 'p4', label: 'Day 4', value: 42 },
+          { id: 'p5', label: 'Day 5', value: 40 },
+          { id: 'p6', label: 'Day 6', value: 43 },
+        ],
+      },
+      allowance_outlier: {
+        title: 'Daily School Allowances (₱)',
+        unit: '₱',
+        bestMeasure: 'Median',
+        interpretation: 'The Median (₱55) best represents the group because 6 out of 7 students receive ₱65 or less, while the ₱300 outlier pulls the Mean up to ₱90.',
+        points: [
+          { id: 'p1', label: 'Ana', value: 50 },
+          { id: 'p2', label: 'Ben', value: 60 },
+          { id: 'p3', label: 'Cara', value: 50 },
+          { id: 'p4', label: 'Dan', value: 55 },
+          { id: 'p5', label: 'Ella', value: 65 },
+          { id: 'p6', label: 'Faye', value: 50 },
+          { id: 'p7', label: 'Gio', value: 300 },
+        ],
+      },
+      pandesal_multimodal: {
+        title: "Aling Rosa's Pandesal Packs",
+        unit: '',
+        bestMeasure: 'Median',
+        interpretation: 'Customers bought a median of 3.5 packs and a mean of 3.75 packs, with 2, 3, and 5 tied as trimodal values.',
+        points: [
+          { id: 'p1', label: 'Cust 1', value: 4 },
+          { id: 'p2', label: 'Cust 2', value: 2 },
+          { id: 'p3', label: 'Cust 3', value: 5 },
+          { id: 'p4', label: 'Cust 4', value: 3 },
+          { id: 'p5', label: 'Cust 5', value: 2 },
+          { id: 'p6', label: 'Cust 6', value: 6 },
+          { id: 'p7', label: 'Cust 7', value: 5 },
+          { id: 'p8', label: 'Cust 8', value: 3 },
+        ],
+      },
+      slipper_sizes: {
+        title: 'Sari-Sari Store Slipper Sizes',
+        unit: 'Size ',
+        bestMeasure: 'Mode',
+        interpretation: 'The Mode (Size 8) should guide restocking because a store owner cannot order a fractional Size 7.89 slipper.',
+        points: [
+          { id: 'p1', label: 'Sale 1', value: 7 },
+          { id: 'p2', label: 'Sale 2', value: 8 },
+          { id: 'p3', label: 'Sale 3', value: 6 },
+          { id: 'p4', label: 'Sale 4', value: 8 },
+          { id: 'p5', label: 'Sale 5', value: 9 },
+          { id: 'p6', label: 'Sale 6', value: 8 },
+          { id: 'p7', label: 'Sale 7', value: 7 },
+          { id: 'p8', label: 'Sale 8', value: 10 },
+          { id: 'p9', label: 'Sale 9', value: 8 },
+        ],
+      },
+      chat_assessment: {
+        title: 'Daily Chats Sent by 8 Students',
+        unit: '',
+        bestMeasure: 'Mean',
+        interpretation: 'The Mean, Median, and Mode are all 15 chats per day, indicating a very balanced, symmetric dataset.',
+        points: [
+          { id: 'p1', label: 'S1', value: 12 },
+          { id: 'p2', label: 'S2', value: 15 },
+          { id: 'p3', label: 'S3', value: 18 },
+          { id: 'p4', label: 'S4', value: 15 },
+          { id: 'p5', label: 'S5', value: 20 },
+          { id: 'p6', label: 'S6', value: 10 },
+          { id: 'p7', label: 'S7', value: 15 },
+          { id: 'p8', label: 'S8', value: 15 },
+        ],
+      },
+    };
+
+    // ==================== APPLICATION STATE ====================
+    const SAVE_SLOTS_KEY = 'center_point_saved_boards_v1';
+    const OFFLINE_CACHE_KEY = 'center_point_offline_html_v1';
+    const MY_CLIENT_ID = 'cp_' + Math.random().toString(36).slice(2, 10);
+
+    const state = {
+      screen: 'menu',
+      role: null, // 'student' | 'teacher' | 'solo'
+      inClassroom: false,
+      roomCode: '',
+      roomPermission: 'view_only', // 'view_only' | 'explore_only' | 'full_collab'
+      boardFrozen: false,
+      manualOffline: Boolean(window.__CENTER_POINT_OFFLINE_ONLY__),
+      darkMode: false,
+      labTab: 'mean', // 'mean' | 'median' | 'mode'
+      scaffoldOn: false,
+      showPourSlider: false,
+      pourPercent: 0, // 0 to 100 for Fair-Share equalization
+      medianSorted: false, // false = raw/manual order, true = ordered ascending
+      title: 'Untitled Dataset',
+      unit: '',
+      points: [],
+      bestMeasure: 'Mean',
+      interpretation: '',
+      participantName: 'You',
+    };
+
+    const MAX_DATASET_ITEMS = 30;
+    let broadcastChannel = null;
+    let hostHeartbeatTimer = null;
+    let studentHeartbeatTimer = null;
+    const activeTabStudents = new Map();
+    let pendingStudentRoomCode = '';
+    let editingPointId = null;
+    let draggedMedianIdx = null;
+    let detectiveDrawerOpen = false;
+    let permissionsDrawerOpen = false;
+
+    // ==================== CORE UTILITIES ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNum(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      return Number.isInteger(val) ? String(val) : Number(val.toFixed(2)).toString();
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    function triggerShakeFlash(el) {
+      if (!el) return;
+      el.classList.remove('animate-shake-flash');
+      void el.offsetWidth;
+      el.classList.add('animate-shake-flash');
+      setTimeout(() => el.classList.remove('animate-shake-flash'), 450);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    // ==================== HERO CARD SPOTLIGHT & SCROLL ====================
+    window.showHeroCardFocus = function (btn, title, symbol, desc, borderColor) {
+      const backdrop = document.getElementById('hero-card-focus-backdrop');
+      const tooltip = document.getElementById('hero-card-tooltip');
+      if (!backdrop || !tooltip || !btn) return;
+
+      document.getElementById('hero-card-tooltip-title').textContent = title;
+      document.getElementById('hero-card-tooltip-symbol').textContent = symbol;
+      document.getElementById('hero-card-tooltip-desc').textContent = desc;
+      tooltip.style.borderColor = borderColor;
+
+      const rect = btn.getBoundingClientRect();
+      const topPos = Math.min(window.innerHeight - 150, rect.bottom + 14);
+      const leftPos = Math.max(16, Math.min(window.innerWidth - 336, rect.left + rect.width / 2 - 160));
+      tooltip.style.top = `${topPos}px`;
+      tooltip.style.left = `${leftPos}px`;
+
+      backdrop.classList.remove('opacity-0');
+      tooltip.classList.remove('opacity-0', 'translate-y-1.5');
+    };
+
+    window.hideHeroCardFocus = function () {
+      const backdrop = document.getElementById('hero-card-focus-backdrop');
+      const tooltip = document.getElementById('hero-card-tooltip');
+      if (backdrop) backdrop.classList.add('opacity-0');
+      if (tooltip) tooltip.classList.add('opacity-0', 'translate-y-1.5');
+    };
+
+    function scrollToLessonSection() {
+      const el = document.getElementById('lesson-module-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollToMenuTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('back-to-top-overlay-btn');
+      if (!btn || state.screen !== 'menu') return;
+      if (window.scrollY > 420) {
+        btn.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      } else {
+        btn.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      }
+    });
+
+    // ==================== CONNECTION MODE, THEME & ACCESSIBILITY ====================
+    function updateConnectionModeBadge() {
+      const badge = document.getElementById('connection-mode-badge');
+      const dot = document.getElementById('connection-mode-dot');
+      const label = document.getElementById('connection-mode-label');
+      const onlineSec = document.getElementById('online-role-section');
+      const offlineSec = document.getElementById('offline-direct-section');
+
+      const isOffline = state.manualOffline || !navigator.onLine;
+      if (badge && dot && label) {
+        if (isOffline) {
+          badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase border border-blue-300 bg-blue-50/95 backdrop-blur text-blue-800 dark:bg-blue-950/80 dark:border-blue-800 dark:text-blue-300 shadow-sm transition hover:scale-[1.02]';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-blue-500';
+          label.textContent = 'OFFLINE MODE';
+        } else {
+          badge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase border border-emerald-300 bg-emerald-50/95 backdrop-blur text-emerald-800 dark:bg-emerald-950/80 dark:border-emerald-800 dark:text-emerald-300 shadow-sm transition hover:scale-[1.02]';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          label.textContent = 'ONLINE MODE';
+        }
+      }
+
+      if (onlineSec && offlineSec) {
+        onlineSec.classList.toggle('hidden', isOffline);
+        offlineSec.classList.toggle('hidden', !isOffline);
+      }
+    }
+
+    function toggleManualOfflineMode() {
+      if (window.__CENTER_POINT_OFFLINE_ONLY__) {
+        showToast('This portable file is locked to Offline Mode.');
+        return;
+      }
+      state.manualOffline = !state.manualOffline;
+      updateConnectionModeBadge();
+    }
+
+    window.addEventListener('online', updateConnectionModeBadge);
+    window.addEventListener('offline', updateConnectionModeBadge);
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    function toggleA11yPanel() {
+      const panel = document.getElementById('a11y-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function setColorblindFilter(mode) {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('cb-protanopia', 'cb-deuteranopia', 'cb-tritanopia', 'cb-grayscale');
+      if (mode && mode !== 'none') {
+        htmlEl.classList.add('cb-' + mode);
+      }
+    }
+
+    function openHelpModal() {
+      openModal('help-modal');
+    }
+
+    function openCanvasHelpModal() {
+      openModal('canvas-help-modal');
+    }
+
+    function openOfflineModal() {
+      refreshOfflineCacheStatus();
+      openModal('offline-modal');
+    }
+
+    function openPresetsModal() {
+      openModal('presets-modal');
+    }
+
+    // ==================== MAIN MENU ROLE & CLASSROOM FLOW ====================
+    function selectMenuRole(role) {
+      const studentPanel = document.getElementById('student-menu-panel');
+      const teacherPanel = document.getElementById('teacher-menu-panel');
+      const btnStudent = document.getElementById('role-btn-student');
+      const btnTeacher = document.getElementById('role-btn-teacher');
+
+      if (role === 'student') {
+        studentPanel.classList.remove('hidden');
+        teacherPanel.classList.add('hidden');
+        btnStudent.classList.add('ring-4', 'ring-blue-500/20', 'border-blue-600');
+        btnTeacher.classList.remove('ring-4', 'ring-blue-500/20', 'border-blue-600');
+      } else {
+        teacherPanel.classList.remove('hidden');
+        studentPanel.classList.add('hidden');
+        btnTeacher.classList.add('ring-4', 'ring-blue-500/20', 'border-blue-600');
+        btnStudent.classList.remove('ring-4', 'ring-blue-500/20', 'border-blue-600');
+        if (!state.roomCode) regenerateClassCode(false);
+      }
+    }
+
+    function regenerateClassCode(notify = false) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      state.roomCode = code;
+      const display = document.getElementById('teacher-code-display');
+      if (display) display.textContent = code;
+      if (notify) showToast(`Generated new classroom code: ${code}`);
+    }
+
+    function initiateStudentJoin() {
+      const input = document.getElementById('join-code-input');
+      const code = (input ? input.value : '').trim().toUpperCase();
+      if (code.length !== 5) {
+        triggerShakeFlash(input);
+        showToast('Enter a valid 5-letter classroom code.');
+        return;
+      }
+      pendingStudentRoomCode = code;
+      document.getElementById('pending-room-code-label').textContent = code;
+      openModal('student-name-modal');
+    }
+
+    function confirmStudentNameAndJoin() {
+      const nameInput = document.getElementById('student-name-input');
+      const name = (nameInput ? nameInput.value : '').trim() || 'Student';
+      closeModal('student-name-modal');
+      enterWorkspace({
+        role: 'student',
+        inClassroom: true,
+        roomCode: pendingStudentRoomCode,
+        participantName: name,
+      });
+      broadcastJsonMessage({
+        type: 'STUDENT_HELLO',
+        senderId: MY_CLIENT_ID,
+        name,
+      });
+    }
+
+    function launchTeacherClassroom() {
+      if (!state.roomCode) regenerateClassCode(false);
+      enterWorkspace({
+        role: 'teacher',
+        inClassroom: true,
+        roomCode: state.roomCode,
+        participantName: 'Teacher',
+      });
+    }
+
+    function openSoloCanvas(role = 'solo') {
+      enterWorkspace({
+        role,
+        inClassroom: false,
+        roomCode: '',
+        participantName: 'You',
+      });
+    }
+
+    function launchPresetFromMenu(presetKey) {
+      openSoloCanvas('solo');
+      applyLessonPreset(presetKey);
+    }
+
+    function enterWorkspace(opts) {
+      destroyNetworkSession();
+      state.screen = 'workspace';
+      state.role = opts.role || 'solo';
+      state.inClassroom = Boolean(opts.inClassroom);
+      state.roomCode = opts.roomCode || '';
+      state.participantName = opts.participantName || 'You';
+      state.roomPermission = 'view_only';
+      state.boardFrozen = false;
+      state.pourPercent = 0;
+      state.showPourSlider = false;
+      state.medianSorted = false;
+      state.title = 'Untitled Dataset';
+      state.unit = '';
+      state.points = [];
+      state.bestMeasure = 'Mean';
+      state.interpretation = '';
+
+      document.getElementById('menu-screen').classList.add('hidden');
+      document.getElementById('workspace-screen').classList.remove('hidden');
+      document.getElementById('back-to-top-overlay-btn').classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+
+      document.getElementById('workspace-title-input').value = state.title;
+      document.getElementById('best-measure-select').value = state.bestMeasure;
+      document.getElementById('interpretation-textarea').value = '';
+
+      const roomPill = document.getElementById('workspace-room-pill');
+      const offlinePill = document.getElementById('workspace-offline-pill');
+      const syncBtn = document.getElementById('btn-json-sync-hub');
+      const freezeBtn = document.getElementById('btn-freeze-toggle');
+      const permPanel = document.getElementById('room-permissions-panel');
+      const detSyncFooter = document.getElementById('detective-sync-footer');
+
+      if (state.inClassroom) {
+        roomPill.classList.remove('hidden');
+        roomPill.classList.add('inline-flex');
+        document.getElementById('workspace-room-pill-text').textContent = `Room: ${state.roomCode}`;
+        offlinePill.classList.add('hidden');
+        syncBtn.classList.remove('hidden');
+        syncBtn.classList.add('inline-flex');
+        detSyncFooter.classList.remove('hidden');
+        detSyncFooter.classList.add('flex');
+
+        if (state.role === 'teacher') {
+          freezeBtn.classList.remove('hidden');
+          freezeBtn.classList.add('inline-flex');
+          permPanel.classList.remove('hidden');
+          updateFreezeIcon();
+        } else {
+          freezeBtn.classList.add('hidden');
+          permPanel.classList.add('hidden');
+        }
+        startJsonSyncChannel(state.roomCode);
+      } else {
+        roomPill.classList.add('hidden');
+        syncBtn.classList.add('hidden');
+        freezeBtn.classList.add('hidden');
+        permPanel.classList.add('hidden');
+        detSyncFooter.classList.add('hidden');
+
+        if (state.manualOffline || !navigator.onLine) {
+          offlinePill.classList.remove('hidden');
+          offlinePill.classList.add('inline-flex');
+        } else {
+          offlinePill.classList.add('hidden');
+        }
+      }
+
+      setLabTab('mean');
+      renderAll(false);
+    }
+
+    function requestLeaveWorkspace() {
+      if (state.points.length === 0) {
+        confirmLeaveWorkspace();
+        return;
+      }
+      openModal('leave-modal');
+    }
+
+    function confirmLeaveWorkspace() {
+      if (state.inClassroom && state.role === 'student') {
+        broadcastJsonMessage({ type: 'STUDENT_LEFT', senderId: MY_CLIENT_ID });
+      }
+      destroyNetworkSession();
+      closeModal('leave-modal');
+      state.screen = 'menu';
+      state.inClassroom = false;
+      document.getElementById('workspace-screen').classList.add('hidden');
+      document.getElementById('menu-screen').classList.remove('hidden');
+    }
+
+    // ==================== WORKSPACE CONTROLS, DATA & PERMISSIONS ====================
+    function canEditDataset() {
+      if (!state.inClassroom || state.role === 'teacher' || state.role === 'solo') return true;
+      if (state.boardFrozen) return false;
+      return state.roomPermission === 'full_collab';
+    }
+
+    function canExploreControls() {
+      if (!state.inClassroom || state.role === 'teacher' || state.role === 'solo') return true;
+      if (state.boardFrozen) return false;
+      return state.roomPermission === 'explore_only' || state.roomPermission === 'full_collab';
+    }
+
+    function applyPermissionUI() {
+      const editable = canEditDataset();
+      const addBtn = document.getElementById('btn-add-point');
+      const clearBtn = document.getElementById('btn-clear-board');
+      const banner = document.getElementById('student-permission-banner');
+      const bannerTxt = document.getElementById('student-permission-banner-text');
+
+      if (addBtn) addBtn.disabled = !editable;
+      if (clearBtn) clearBtn.disabled = !editable;
+
+      if (banner && bannerTxt) {
+        if (state.inClassroom && state.role === 'student') {
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+          if (state.boardFrozen) {
+            bannerTxt.textContent = 'Board Frozen by Teacher';
+          } else if (state.roomPermission === 'view_only') {
+            bannerTxt.textContent = 'View Only Mode — Watch teacher updates';
+          } else if (state.roomPermission === 'explore_only') {
+            bannerTxt.textContent = 'Explore & Interpret Mode — Test sliders & submit Solution';
+          } else {
+            bannerTxt.textContent = 'Full Collaboration Mode — You can edit data & sync back';
+          }
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+
+    function togglePermissionsDrawer() {
+      permissionsDrawerOpen = !permissionsDrawerOpen;
+      document.getElementById('room-permissions-body').classList.toggle('hidden', !permissionsDrawerOpen);
+      document.getElementById('permissions-chevron').textContent = permissionsDrawerOpen ? '▼' : '▶';
+    }
+
+    function setRoomPermission(perm) {
+      state.roomPermission = perm;
+      document.querySelectorAll('.perm-option-card').forEach(btn => {
+        const active = btn.getAttribute('data-perm') === perm;
+        btn.classList.toggle('border-2', active);
+        btn.classList.toggle('border-emerald-500', active);
+        btn.classList.toggle('ring-4', active);
+        btn.classList.toggle('ring-emerald-500/20', active);
+        btn.classList.toggle('bg-emerald-50/40', active);
+        btn.classList.toggle('dark:bg-emerald-950/30', active);
+      });
+      renderAll(true);
+    }
+
+    function toggleTeacherFreeze() {
+      state.boardFrozen = !state.boardFrozen;
+      updateFreezeIcon();
+      renderAll(true);
+      showToast(state.boardFrozen ? 'Student boards frozen.' : 'Student boards unfrozen.');
+    }
+
+    function updateFreezeIcon() {
+      const slot = document.getElementById('freeze-icon-slot');
+      if (!slot) return;
+      slot.innerHTML = state.boardFrozen
+        ? '<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>'
+        : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>';
+    }
+
+    function setLabTab(tab) {
+      state.labTab = tab;
+      document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-lab-tab') === tab;
+        btn.className = active
+          ? 'lab-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white shadow-sm transition'
+          : 'lab-tab-btn px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      renderAll(false);
+    }
+
+    function toggleScaffoldMode() {
+      state.scaffoldOn = !state.scaffoldOn;
+      const btn = document.getElementById('btn-scaffold-toggle');
+      if (btn) btn.textContent = `Step Guide: ${state.scaffoldOn ? 'ON' : 'OFF'}`;
+      renderAll(false);
+    }
+
+    function toggleDetectiveDrawer() {
+      detectiveDrawerOpen = !detectiveDrawerOpen;
+      const wrap = document.getElementById('detective-body-wrapper');
+      const lbl = document.getElementById('detective-drawer-toggle-label');
+      if (detectiveDrawerOpen) {
+        wrap.classList.remove('grid-rows-[0fr]', 'opacity-0');
+        wrap.classList.add('grid-rows-[1fr]', 'opacity-100');
+        lbl.textContent = 'Collapse ▼';
+      } else {
+        wrap.classList.add('grid-rows-[0fr]', 'opacity-0');
+        wrap.classList.remove('grid-rows-[1fr]', 'opacity-100');
+        lbl.textContent = 'Expand ▲';
+      }
+    }
+
+    function handleTitleChange(val) {
+      state.title = val || 'Untitled Dataset';
+      if (state.inClassroom && state.role === 'teacher') broadcastBoardState();
+    }
+
+    function handleJustificationChange() {
+      state.bestMeasure = document.getElementById('best-measure-select').value;
+      state.interpretation = document.getElementById('interpretation-textarea').value;
+      if (state.inClassroom) broadcastBoardState();
+    }
+
+    function openAddDataPointModal(pointId = null) {
+      if (!canEditDataset()) {
+        showToast('Editing is locked by the teacher.');
+        return;
+      }
+      if (!pointId && state.points.length >= MAX_DATASET_ITEMS) {
+        showToast('Maximum of 30 items reached! Grouped data is better for more than 30 items.');
+        return;
+      }
+      editingPointId = pointId;
+      const titleEl = document.getElementById('data-point-modal-title');
+      const labelEl = document.getElementById('dp-label-input');
+      const valEl = document.getElementById('dp-value-input');
+      const delBtn = document.getElementById('dp-delete-btn');
+
+      if (pointId) {
+        const pt = state.points.find(p => p.id === pointId);
+        if (!pt) return;
+        titleEl.textContent = 'Edit Data Value';
+        labelEl.value = pt.label;
+        valEl.value = pt.value;
+        delBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = 'Add Data Value';
+        labelEl.value = '';
+        valEl.value = '';
+        delBtn.classList.add('hidden');
+      }
+      openModal('data-point-modal');
+      setTimeout(() => valEl.focus(), 50);
+    }
+
+    function saveDataPointFromModal() {
+      const labelEl = document.getElementById('dp-label-input');
+      const valEl = document.getElementById('dp-value-input');
+      const num = parseFloat(valEl.value);
+
+      if (Number.isNaN(num)) {
+        triggerShakeFlash(valEl);
+        showToast('Please enter a valid number.');
+        return;
+      }
+
+      if (editingPointId) {
+        const pt = state.points.find(p => p.id === editingPointId);
+        if (pt) {
+          pt.label = labelEl.value.trim() || pt.label;
+          pt.value = num;
+        }
+      } else {
+        if (state.points.length >= MAX_DATASET_ITEMS) {
+          closeModal('data-point-modal');
+          showToast('Maximum of 30 items reached! Grouped data is better for more than 30 items.');
+          return;
+        }
+        const idx = state.points.length + 1;
+        state.points.push({
+          id: 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          label: labelEl.value.trim() || `Item ${idx}`,
+          value: num,
+        });
+      }
+
+      closeModal('data-point-modal');
+      renderAll(true);
+    }
+
+    function deleteEditingDataPoint() {
+      if (!editingPointId) return;
+      state.points = state.points.filter(p => p.id !== editingPointId);
+      editingPointId = null;
+      closeModal('data-point-modal');
+      renderAll(true);
+    }
+
+    function injectOutlierPoint() {
+      if (!canEditDataset()) {
+        showToast('Editing is locked by the teacher.');
+        return;
+      }
+      if (state.points.length >= MAX_DATASET_ITEMS) {
+        showToast('Maximum of 30 items reached! Grouped data is better for more than 30 items.');
+        return;
+      }
+      const maxVal = state.points.length ? Math.max(...state.points.map(p => p.value)) : 10;
+      const outlierVal = Math.round(maxVal * 3 + 25);
+      state.points.push({
+        id: 'pt_' + Date.now(),
+        label: 'Outlier',
+        value: outlierVal,
+      });
+      renderAll(true);
+      showToast(`Injected extreme value (${outlierVal})!`);
+    }
+
+    function openClearBoardModal() {
+      if (!canEditDataset()) return;
+      openModal('clear-board-modal');
+    }
+
+    function confirmClearBoard() {
+      state.points = [];
+      state.pourPercent = 0;
+      state.medianSorted = false;
+      state.title = 'Untitled Dataset';
+      document.getElementById('workspace-title-input').value = state.title;
+      closeModal('clear-board-modal');
+      renderAll(true);
+    }
+
+    function applyLessonPreset(key) {
+      const preset = LESSON_PRESETS[key];
+      if (!preset) return;
+      state.title = preset.title;
+      state.unit = preset.unit || '';
+      state.points = preset.points.map(p => ({ ...p }));
+      state.bestMeasure = preset.bestMeasure || 'Mean';
+      state.interpretation = preset.interpretation || '';
+      state.pourPercent = 0;
+      state.medianSorted = false;
+
+      document.getElementById('workspace-title-input').value = state.title;
+      document.getElementById('best-measure-select').value = state.bestMeasure;
+      document.getElementById('interpretation-textarea').value = state.interpretation;
+      renderAll(true);
+      showToast(`Loaded "${preset.title}"`);
+    }
+
+    function readStatsAloud() {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis is not supported in this browser.');
+        return;
+      }
+      const stats = computeCentralTendency(state.points.map(p => p.value));
+      if (stats.n === 0) {
+        showToast('Add values first before reading results aloud.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const text = `Dataset ${state.title}. Count is ${stats.n}. Mean is ${formatNum(stats.mean)}. Median is ${formatNum(stats.median)}. Mode is ${stats.modeLabel}.`;
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+
+    // ==================== STATISTICAL COMPUTATION ENGINE ====================
+    function computeCentralTendency(values) {
+      const n = values.length;
+      if (n === 0) {
+        return {
+          n: 0,
+          sum: 0,
+          min: 0,
+          max: 0,
+          sorted: [],
+          mean: null,
+          median: null,
+          medianDetail: '—',
+          modes: [],
+          modeLabel: '—',
+          modeType: 'Empty dataset',
+          hasOutlier: false,
+        };
+      }
+
+      const sorted = [...values].sort((a, b) => a - b);
+      const sum = values.reduce((a, b) => a + b, 0);
+      const mean = sum / n;
+      const min = sorted[0];
+      const max = sorted[n - 1];
+
+      let median;
+      let medianDetail;
+      if (n % 2 === 1) {
+        const midIdx = Math.floor(n / 2);
+        median = sorted[midIdx];
+        medianDetail = `Middle position #${midIdx + 1} (${formatNum(median)})`;
+      } else {
+        const m1 = sorted[n / 2 - 1];
+        const m2 = sorted[n / 2];
+        median = (m1 + m2) / 2;
+        medianDetail = `Average of middle pair (${formatNum(m1)} + ${formatNum(m2)}) ÷ 2`;
+      }
+
+      const freq = new Map();
+      let maxFreq = 0;
+      sorted.forEach(v => {
+        const c = (freq.get(v) || 0) + 1;
+        freq.set(v, c);
+        if (c > maxFreq) maxFreq = c;
+      });
+
+      let modes = [];
+      let modeLabel = 'No Mode';
+      let modeType = 'No Mode (all equal)';
+
+      if (maxFreq > 1) {
+        modes = Array.from(freq.entries())
+          .filter(([, c]) => c === maxFreq)
+          .map(([v]) => v);
+        modeLabel = modes.map(formatNum).join(', ');
+        if (modes.length === 1) modeType = `Unimodal (${maxFreq}×)`;
+        else if (modes.length === 2) modeType = `Bimodal (${maxFreq}× each)`;
+        else modeType = `Multimodal (${modes.length} modes, ${maxFreq}× each)`;
+      }
+
+      const spread = max - min;
+      const hasOutlier = n >= 4 && spread > 0 && Math.abs(mean - median) >= spread * 0.14;
+
+      return {
+        n,
+        sum,
+        min,
+        max,
+        sorted,
+        mean,
+        median,
+        medianDetail,
+        modes,
+        modeLabel,
+        modeType,
+        hasOutlier,
+      };
+    }
+
+    // ==================== CLASSROOM JSON SYNC SESSION ====================
+    function destroyNetworkSession() {
+      if (hostHeartbeatTimer) {
+        clearInterval(hostHeartbeatTimer);
+        hostHeartbeatTimer = null;
+      }
+      if (studentHeartbeatTimer) {
+        clearInterval(studentHeartbeatTimer);
+        studentHeartbeatTimer = null;
+      }
+      if (broadcastChannel) {
+        try {
+          broadcastChannel.close();
+        } catch (err) {
+          // Ignore close errors
+        }
+        broadcastChannel = null;
+      }
+      activeTabStudents.clear();
+    }
+
+    function buildSyncPacket() {
+      return {
+        app: 'CenterPoint_G8_Q1M10',
+        version: 1,
+        timestamp: new Date().toISOString(),
+        roomCode: state.roomCode || 'SOLO',
+        senderRole: state.role || 'solo',
+        senderName: state.participantName || 'User',
+        roomPermission: state.roomPermission,
+        boardFrozen: state.boardFrozen,
+        title: state.title,
+        unit: state.unit,
+        points: state.points,
+        bestMeasure: state.bestMeasure,
+        interpretation: state.interpretation,
+      };
+    }
+
+    function applyIncomingPacket(pkt, notify = true) {
+      if (!pkt || pkt.app !== 'CenterPoint_G8_Q1M10' || !Array.isArray(pkt.points)) return false;
+      state.title = pkt.title || 'Untitled Dataset';
+      state.unit = pkt.unit || '';
+      state.points = pkt.points.slice(0, MAX_DATASET_ITEMS).map((p, idx) => ({
+        id: p.id || `pt_${Date.now()}_${idx}`,
+        label: String(p.label || `Item ${idx + 1}`),
+        value: Number(p.value) || 0,
+      }));
+      if (pkt.roomPermission) state.roomPermission = pkt.roomPermission;
+      if (typeof pkt.boardFrozen === 'boolean') state.boardFrozen = pkt.boardFrozen;
+      if (pkt.bestMeasure) state.bestMeasure = pkt.bestMeasure;
+      if (typeof pkt.interpretation === 'string') state.interpretation = pkt.interpretation;
+
+      const titleInput = document.getElementById('workspace-title-input');
+      const bestSelect = document.getElementById('best-measure-select');
+      const interpBox = document.getElementById('interpretation-textarea');
+      if (titleInput) titleInput.value = state.title;
+      if (bestSelect) bestSelect.value = state.bestMeasure;
+      if (interpBox) interpBox.value = state.interpretation;
+
+      renderAll(false);
+      if (notify) showToast(`Synced JSON packet from ${pkt.senderName || 'Classroom'}`);
+      return true;
+    }
+
+    function broadcastJsonMessage(payload) {
+      if (!broadcastChannel) return;
+      try {
+        broadcastChannel.postMessage(payload);
+      } catch (err) {
+        // Ignore channel post errors
+      }
+    }
+
+    function broadcastBoardState() {
+      if (!state.inClassroom) return;
+      broadcastJsonMessage({
+        type: 'BOARD_STATE',
+        senderId: MY_CLIENT_ID,
+        packet: buildSyncPacket(),
+      });
+    }
+
+    function startJsonSyncChannel(code) {
+      destroyNetworkSession();
+      if (!('BroadcastChannel' in window) || !code) return;
+      broadcastChannel = new BroadcastChannel(`center_point_room_${code}`);
+      broadcastChannel.onmessage = event => {
+        const msg = event.data;
+        if (!msg || msg.senderId === MY_CLIENT_ID) return;
+
+        if (msg.type === 'STUDENT_HELLO' && state.role === 'teacher') {
+          activeTabStudents.set(msg.senderId, msg.name || 'Student');
+          showToast(`${msg.name || 'A student'} joined Room ${code}`);
+          broadcastBoardState();
+        } else if (msg.type === 'BOARD_STATE') {
+          if (state.role === 'student' || state.roomPermission === 'full_collab') {
+            applyIncomingPacket(msg.packet, true);
+          }
+        }
+      };
+
+      if (state.role === 'teacher') {
+        hostHeartbeatTimer = setInterval(() => {
+          if (state.inClassroom && state.role === 'teacher') broadcastBoardState();
+        }, 4000);
+      }
+    }
+
+    function openJsonSyncModal() {
+      const lbl = document.getElementById('sync-modal-room-label');
+      const ta = document.getElementById('json-sync-textarea');
+      if (lbl) lbl.textContent = state.roomCode || 'SOLO';
+      if (ta) ta.value = JSON.stringify(buildSyncPacket(), null, 2);
+      openModal('json-sync-modal');
+    }
+
+    function copyJsonPacketToClipboard() {
+      const ta = document.getElementById('json-sync-textarea');
+      if (!ta) return;
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON packet copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy automatically — select text and copy.');
+      }
+    }
+
+    function downloadSyncPacketFile() {
+      const json = JSON.stringify(buildSyncPacket(), null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `center-point-room-${state.roomCode || 'solo'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function applyPastedJsonPacket() {
+      const ta = document.getElementById('json-sync-textarea');
+      if (!ta) return;
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (applyIncomingPacket(parsed, true)) {
+          closeModal('json-sync-modal');
+          if (state.inClassroom) broadcastBoardState();
+        } else {
+          triggerShakeFlash(ta);
+          showToast('Invalid Center Point JSON packet.');
+        }
+      } catch (err) {
+        triggerShakeFlash(ta);
+        showToast('Invalid JSON syntax.');
+      }
+    }
+
+    // ==================== RENDER PIPELINE ====================
+    function renderAll(shouldBroadcast = false) {
+      applyPermissionUI();
+      const values = state.points.map(p => p.value);
+      const stats = computeCentralTendency(values);
+
+      // Update Summary Metric Cards
+      document.getElementById('stat-mean-val').textContent = stats.n ? formatNum(stats.mean) : '—';
+      document.getElementById('stat-median-val').textContent = stats.n ? formatNum(stats.median) : '—';
+      document.getElementById('stat-mode-val').textContent = stats.n ? stats.modeLabel : '—';
+      document.getElementById('stat-mode-sub').textContent = stats.n ? stats.modeType : 'Empty dataset';
+
+      // Outlier Distortion Banner
+      const outlierBanner = document.getElementById('outlier-alert-banner');
+      const outlierText = document.getElementById('outlier-alert-text');
+      if (stats.hasOutlier) {
+        outlierBanner.classList.remove('hidden');
+        outlierText.textContent = `Outlier detected! Mean (${formatNum(stats.mean)}) is pulled away from the Median (${formatNum(stats.median)}).`;
+      } else {
+        outlierBanner.classList.add('hidden');
+      }
+
+      // Render Active Lab Board
+      const stage = document.getElementById('lab-stage-content');
+      if (stage) {
+        if (stats.n === 0) {
+          stage.innerHTML = renderEmptyBoardState();
+        } else if (state.labTab === 'mean') {
+          stage.innerHTML = renderMeanStage(stats);
+        } else if (state.labTab === 'median') {
+          stage.innerHTML = renderMedianStage(stats);
+        } else {
+          stage.innerHTML = renderModeStage(stats);
+        }
+      }
+
+      // Render Separate Raw Data Chips Container
+      renderRawDataSection(stats);
+
+      // Render Solution Drawer Content
+      renderSolutionBreakdown(stats);
+
+      if (shouldBroadcast && state.inClassroom) {
+        broadcastBoardState();
+      }
+    }
+
+    function renderEmptyBoardState() {
+      return `
+        <div class="my-auto py-12 text-center max-w-md mx-auto space-y-3">
+          <div class="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 mx-auto flex items-center justify-center font-heading font-black text-2xl">
+            +
+          </div>
+          <h3 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Start Your Dataset</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Click <strong>+ Add Data</strong> above to enter numbers one by one, or open <strong>Scenarios</strong> to explore a Grade 8 practice dataset.
+          </p>
+          <div class="pt-2 flex items-center justify-center gap-2">
+            <button type="button" onclick="openAddDataPointModal()"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+              + Add First Value
+            </button>
+            <button type="button" onclick="openPresetsModal()"
+              class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              Browse Scenarios
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePourSliderVisibility() {
+      state.showPourSlider = !state.showPourSlider;
+      renderAll(false);
+    }
+
+    function handlePourSliderInput(val) {
+      state.pourPercent = Number(val) || 0;
+      renderAll(false);
+    }
+
+    function renderMeanStage(stats) {
+      const editable = canEditDataset();
+      const canExplore = canExploreControls();
+      const maxVal = Math.max(...stats.sorted, stats.mean, 1);
+      const minVal = Math.min(...stats.sorted, 0);
+      const baseline = minVal < 0 ? minVal : 0;
+      const span = Math.max(maxVal - baseline, 1);
+      const chartHeightPx = 220;
+
+      // Exact height of the Mean dashed line from the bottom of the bar track
+      const meanBottomPx = Math.round(((stats.mean - baseline) / span) * (chartHeightPx - 36));
+      const t = state.pourPercent / 100;
+
+      const barsHtml = state.points.map(pt => {
+        const currentVal = pt.value + (stats.mean - pt.value) * t;
+        const barHeightPx = Math.max(12, Math.round(((currentVal - baseline) / span) * (chartHeightPx - 36)));
+        return `
+          <div class="flex-1 min-w-[38px] max-w-[78px] flex flex-col items-center">
+            <div class="w-full relative flex flex-col items-center justify-end" style="height:${chartHeightPx}px;">
+              <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100 mb-1.5">
+                ${escapeHtml(state.unit)}${formatNum(currentVal)}
+              </span>
+              <button type="button" ${editable ? `onclick="openAddDataPointModal('${pt.id}')"` : 'disabled'}
+                style="height:${barHeightPx}px;"
+                class="data-bar-fill w-full rounded-t-2xl bg-blue-600 hover:bg-blue-500 shadow-sm focus:outline-none">
+              </button>
+            </div>
+            <span class="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate max-w-full">
+              ${escapeHtml(pt.label)}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Mean Fair-Share Balance Deck</h3>
+              ${state.showPourSlider ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Drag the <strong>Pour / Equalize</strong> slider to level all bars equally to the Mean (${formatNum(stats.mean)}).</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="togglePourSliderVisibility()"
+                class="px-3.5 py-2 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-100 transition">
+                ${state.showPourSlider ? 'Hide Pour / Equalize' : 'Pour / Equalize'}
+              </button>
+              ${state.showPourSlider ? `
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <span class="text-xs font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">Pour: ${state.pourPercent}%</span>
+                  <input type="range" min="0" max="100" value="${state.pourPercent}" ${canExplore ? '' : 'disabled'}
+                    oninput="handlePourSliderInput(this.value)"
+                    class="w-28 sm:w-36 accent-blue-600 cursor-pointer" />
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 px-4 sm:px-6 pt-6 pb-4 overflow-x-auto thin-scroll">
+            <div class="relative min-w-max flex items-end justify-center gap-3 sm:gap-5 px-2">
+              <!-- Dashed Mean Level Line Aligned Exactly to Mean Value -->
+              <div style="bottom:${meanBottomPx + 24}px;"
+                class="pointer-events-none absolute left-0 right-0 border-t-2 border-dashed border-amber-500 z-10 flex justify-end">
+                <span class="-mt-7 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-heading font-extrabold text-xs shadow">
+                  Mean x̄ = ${escapeHtml(state.unit)}${formatNum(stats.mean)}
+                </span>
+              </div>
+              ${barsHtml}
+            </div>
+          </div>
+
+          ${state.scaffoldOn ? `
+            <div class="rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 px-4 py-2.5 text-xs text-blue-900 dark:text-blue-200">
+              <strong>Step Guide:</strong> Sum all ${stats.n} values (${formatNum(stats.sum)}) and divide equally by ${stats.n} to get <strong>${formatNum(stats.mean)}</strong>.
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function toggleMedianSortOrder() {
+      if (!canExploreControls()) {
+        showToast('Controls are locked by the teacher.');
+        return;
+      }
+      state.medianSorted = !state.medianSorted;
+      renderAll(false);
+    }
+
+    function handleMedianDragStart(idx) {
+      draggedMedianIdx = idx;
+    }
+
+    function handleMedianDrop(targetIdx) {
+      if (draggedMedianIdx === null || draggedMedianIdx === targetIdx) return;
+      if (!canExploreControls()) return;
+      const moved = state.points.splice(draggedMedianIdx, 1)[0];
+      state.points.splice(targetIdx, 0, moved);
+      draggedMedianIdx = null;
+      state.medianSorted = false;
+      renderAll(canEditDataset());
+    }
+
+    function isArraySortedAscending(arr) {
+      for (let i = 1; i < arr.length; i++) {
+        if (arr[i] < arr[i - 1]) return false;
+      }
+      return true;
+    }
+
+    function renderMedianStage(stats) {
+      const displayPoints = state.medianSorted
+        ? [...state.points].sort((a, b) => a.value - b.value)
+        : [...state.points];
+
+      const orderedNow = state.medianSorted || isArraySortedAscending(displayPoints.map(p => p.value));
+      const n = displayPoints.length;
+      const isOdd = n % 2 === 1;
+      const mid1 = isOdd ? Math.floor(n / 2) : n / 2 - 1;
+      const mid2 = isOdd ? mid1 : n / 2;
+
+      const cardsHtml = displayPoints.map((pt, idx) => {
+        const isCenter = orderedNow && (idx === mid1 || idx === mid2);
+        const endTag = idx === 0
+          ? 'LOWEST'
+          : (idx === n - 1 ? 'HIGHEST' : '&nbsp;');
+
+        let cardBorder = 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900';
+        let numColor = 'text-slate-900 dark:text-white';
+        let badgeHtml = '';
+
+        if (isCenter) {
+          if (isOdd) {
+            cardBorder = 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-4 ring-emerald-500/15';
+            numColor = 'text-emerald-700 dark:text-emerald-300';
+            badgeHtml = '<span class="mt-2 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Median</span>';
+          } else {
+            cardBorder = 'border-amber-400 bg-amber-50/80 dark:bg-amber-950/40 ring-4 ring-amber-400/20';
+            numColor = 'text-amber-700 dark:text-amber-300';
+            badgeHtml = '<span class="mt-2 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold">Center</span>';
+          }
+        }
+
+        return `
+          <div draggable="true"
+            ondragstart="handleMedianDragStart(${idx})"
+            ondragover="event.preventDefault()"
+            ondrop="handleMedianDrop(${idx})"
+            class="flex flex-col items-center cursor-grab active:cursor-grabbing">
+            <span class="text-[10px] font-bold tracking-wider uppercase mb-1.5 ${idx === 0 || idx === n - 1 ? 'text-slate-500 dark:text-slate-400' : 'opacity-0'}">
+              ${endTag}
+            </span>
+            <div class="w-20 sm:w-24 py-4 px-2 rounded-2xl border-2 ${cardBorder} shadow-sm flex flex-col items-center justify-center transition">
+              <div class="font-heading text-2xl font-extrabold ${numColor}">
+                ${escapeHtml(state.unit)}${formatNum(pt.value)}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-full">
+                ${escapeHtml(pt.label)}
+              </div>
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join('');
+
+      const m1Val = displayPoints[mid1] ? displayPoints[mid1].value : 0;
+      const m2Val = displayPoints[mid2] ? displayPoints[mid2].value : 0;
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Median Line-Up Rail</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Drag cards into order or click <strong>Sort Ascending</strong> to find the physical center.
+              </p>
+            </div>
+
+            <button type="button" onclick="toggleMedianSortOrder()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl ${state.medianSorted ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700'} text-white text-xs font-bold shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M6 12h12M10 18h4"/>
+              </svg>
+              <span>${state.medianSorted ? 'Back to Original Positions' : 'Sort Ascending'}</span>
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 overflow-x-auto thin-scroll">
+            <div class="min-w-max flex items-start justify-center gap-3 sm:gap-4 mx-auto">
+              ${cardsHtml}
+            </div>
+          </div>
+
+          ${orderedNow && !isOdd ? `
+            <div class="max-w-sm mx-auto rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 p-4 text-center shadow-sm">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Median</div>
+              <div class="font-heading text-3xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
+                ${escapeHtml(state.unit)}${formatNum(stats.median)}
+              </div>
+              <div class="text-xs font-semibold text-emerald-800 dark:text-emerald-200 mt-1">
+                (${formatNum(m1Val)} + ${formatNum(m2Val)}) ÷ 2 = ${formatNum(stats.median)}
+              </div>
+            </div>
+          ` : ''}
+
+          ${!orderedNow ? `
+            <div class="text-center text-xs font-semibold text-amber-700 dark:text-amber-300">
+              Values are not in ascending order yet. Drag them from lowest to highest or click Sort Ascending.
+            </div>
+          ` : ''}
+
+          ${state.scaffoldOn && orderedNow ? `
+            <div class="rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 px-4 py-2.5 text-xs text-emerald-900 dark:text-emerald-200">
+              <strong>Step Guide:</strong> ${isOdd
+                ? `Since N = ${n} (odd), the exact middle position is #${mid1 + 1}, giving Median = <strong>${formatNum(stats.median)}</strong>.`
+                : `Since N = ${n} (even), average the two yellow center positions (#${mid1 + 1} and #${mid2 + 1}): (${formatNum(m1Val)} + ${formatNum(m2Val)}) ÷ 2 = <strong>${formatNum(stats.median)}</strong>.`}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderModeStage(stats) {
+      const groups = new Map();
+      stats.sorted.forEach(v => {
+        groups.set(v, (groups.get(v) || 0) + 1);
+      });
+      const hasTrueMode = stats.modes.length > 0;
+
+      const columnsHtml = Array.from(groups.entries()).map(([val, count]) => {
+        const isMode = hasTrueMode && stats.modes.includes(val);
+        const dots = Array.from({ length: count }).map(() => `
+          <div class="w-8 h-8 rounded-full ${isMode ? 'bg-amber-400 border-2 border-amber-600 shadow-sm' : 'bg-slate-200 dark:bg-slate-700'}"></div>
+        `).join('');
+
+        return `
+          <div class="flex flex-col items-center justify-end px-3 py-3 rounded-2xl border ${isMode ? 'border-amber-400 bg-amber-50/60 dark:bg-amber-950/30' : 'border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70'}">
+            <div class="text-[11px] font-bold ${isMode ? 'text-amber-700 dark:text-amber-300' : 'text-slate-400'} mb-2">
+              ${count}×
+            </div>
+            <div class="flex flex-col-reverse gap-1.5 min-h-[120px] justify-start">
+              ${dots}
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-800 w-full text-center font-heading font-extrabold text-base ${isMode ? 'text-amber-700 dark:text-amber-300' : 'text-slate-800 dark:text-slate-200'}">
+              ${escapeHtml(state.unit)}${formatNum(val)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-heading text-xl font-extrabold text-slate-900 dark:text-white">Mode Frequency Stacks</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Each dot represents one occurrence of a number in the dataset.
+              </p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-300">
+              ${escapeHtml(stats.modeType)}
+            </span>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 p-5 overflow-x-auto thin-scroll">
+            <div class="min-w-max flex items-end justify-center gap-3 sm:gap-4 mx-auto">
+              ${columnsHtml}
+            </div>
+          </div>
+
+          ${state.scaffoldOn ? `
+            <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+              <strong>Step Guide:</strong> ${hasTrueMode
+                ? `Look for the tallest stack(s): <strong>${escapeHtml(stats.modeLabel)}</strong> appears most frequently.`
+                : 'Every value appears the exact same number of times, so this dataset has <strong>No Mode</strong>.'}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderRawDataSection(stats) {
+      const nPill = document.getElementById('raw-n-pill');
+      const chipsWrap = document.getElementById('raw-data-chips');
+      if (nPill) nPill.textContent = `N = ${stats.n}`;
+      if (!chipsWrap) return;
+
+      if (stats.n === 0) {
+        chipsWrap.innerHTML = '<span class="text-xs text-slate-400 italic">No values yet. Click + Add Data to begin.</span>';
+        return;
+      }
+
+      const editable = canEditDataset();
+      chipsWrap.innerHTML = state.points.map(pt => `
+        <button type="button" ${editable ? `onclick="openAddDataPointModal('${pt.id}')"` : 'disabled'}
+          class="px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-blue-400 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+          ${escapeHtml(pt.label)}: <span class="font-bold text-blue-600 dark:text-blue-400">${escapeHtml(state.unit)}${formatNum(pt.value)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderSolutionBreakdown(stats) {
+      const box = document.getElementById('step-breakdown-content');
+      if (!box) return;
+      if (stats.n === 0) {
+        box.innerHTML = '<p class="text-slate-400">Add values to view the step-by-step Mean, Median, and Mode solution.</p>';
+        return;
+      }
+      box.innerHTML = `
+        <div><strong>1. Ordered Data (N = ${stats.n}):</strong> ${stats.sorted.map(formatNum).join(', ')}</div>
+        <div><strong>2. Mean (x̄):</strong> Sum (${formatNum(stats.sum)}) ÷ ${stats.n} = <strong class="text-blue-600 dark:text-blue-400">${formatNum(stats.mean)}</strong></div>
+        <div><strong>3. Median (Md):</strong> ${escapeHtml(stats.medianDetail)} = <strong class="text-emerald-600 dark:text-emerald-400">${formatNum(stats.median)}</strong></div>
+        <div><strong>4. Mode (Mo):</strong> <strong class="text-amber-600 dark:text-amber-400">${escapeHtml(stats.modeLabel)}</strong> (${escapeHtml(stats.modeType)})</div>
+      `;
+    }
+
+    // ==================== SAVE / LOAD & OFFLINE CACHE ====================
+    function openSaveLoadModal() {
+      renderSaveSlots();
+      openModal('saveload-modal');
+    }
+
+    function renderSaveSlots() {
+      const container = document.getElementById('save-slots-container');
+      if (!container) return;
+      let slots = [null, null, null];
+      try {
+        const raw = localStorage.getItem(SAVE_SLOTS_KEY);
+        if (raw) slots = JSON.parse(raw);
+      } catch (err) {
+        // Ignore storage read errors
+      }
+
+      container.innerHTML = [0, 1, 2].map(idx => {
+        const slot = slots[idx];
+        return `
+          <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white">${slot ? escapeHtml(slot.title) : `Empty Slot ${idx + 1}`}</div>
+              <div class="text-slate-400">${slot ? `${slot.points.length} values • Saved ${slot.savedAt}` : 'Available local slot'}</div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="saveToSlot(${idx})" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Save</button>
+              ${slot ? `<button type="button" onclick="loadFromSlot(${idx})" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold">Load</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveToSlot(idx) {
+      let slots = [null, null, null];
+      try {
+        const raw = localStorage.getItem(SAVE_SLOTS_KEY);
+        if (raw) slots = JSON.parse(raw);
+      } catch (err) {}
+      slots[idx] = {
+        ...buildSyncPacket(),
+        savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      localStorage.setItem(SAVE_SLOTS_KEY, JSON.stringify(slots));
+      renderSaveSlots();
+      showToast(`Saved dataset to Slot ${idx + 1}`);
+    }
+
+    function loadFromSlot(idx) {
+      try {
+        const slots = JSON.parse(localStorage.getItem(SAVE_SLOTS_KEY) || '[]');
+        if (slots[idx]) {
+          applyIncomingPacket(slots[idx], false);
+          closeModal('saveload-modal');
+          showToast(`Loaded "${slots[idx].title}"`);
+        }
+      } catch (err) {}
+    }
+
+    function exportBoardJson() {
+      downloadSyncPacketFile();
+    }
+
+    function importBoardJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (applyIncomingPacket(parsed, true)) {
+            closeModal('saveload-modal');
+          } else {
+            showToast('Unrecognized JSON dataset file.');
+          }
+        } catch (err) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function refreshOfflineCacheStatus() {
+      const badge = document.getElementById('offline-cache-badge');
+      const delBtn = document.getElementById('delete-offline-cache-btn');
+      const cached = Boolean(localStorage.getItem(OFFLINE_CACHE_KEY));
+      if (badge) {
+        badge.textContent = cached ? 'Cached Locally' : 'Not Cached';
+        badge.className = cached
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+      }
+      if (delBtn) delBtn.classList.toggle('hidden', !cached);
+    }
+
+    function saveAppToOfflineCache() {
+      try {
+        localStorage.setItem(OFFLINE_CACHE_KEY, document.documentElement.outerHTML);
+        refreshOfflineCacheStatus();
+        showToast('Saved offline snapshot in browser storage.');
+      } catch (err) {
+        showToast('Browser storage quota exceeded.');
+      }
+    }
+
+    function deleteAppOfflineCache() {
+      localStorage.removeItem(OFFLINE_CACHE_KEY);
+      refreshOfflineCacheStatus();
+      showToast('Deleted local offline snapshot.');
+    }
+
+    function downloadStandaloneAppFile() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(
+        '<script>',
+        '<script>window.__CENTER_POINT_OFFLINE_ONLY__ = true;<\/script>\n  <script>'
+      );
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Center-Point-Offline.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== 30-QUESTION BANK & 10-ITEM QUIZ MODAL ====================
+    const QUIZ_QUESTION_BANK = [
+      { q: 'Find the mean of: 4, 6, 8, 10, 12.', choices: ['7', '8', '9', '10'], ans: 1, hint: 'Add all 5 numbers (40) and divide by 5.', exp: '4 + 6 + 8 + 10 + 12 = 40, and 40 ÷ 5 = 8.' },
+      { q: 'Find the median of: 14, 7, 21, 9, 18.', choices: ['9', '14', '18', '21'], ans: 1, hint: 'Arrange the numbers from lowest to highest first: 7, 9, 14, 18, 21.', exp: 'In ascending order (7, 9, 14, 18, 21), the middle 3rd number is 14.' },
+      { q: 'What is the mode of: 5, 8, 5, 9, 10, 5, 8?', choices: ['5', '8', '9', 'No Mode'], ans: 0, hint: 'Count how many times each number appears.', exp: '5 appears 3 times, which is more frequent than any other number.' },
+      { q: 'What is the mode of: 11, 14, 17, 20, 23?', choices: ['0', '17', 'No Mode', '11 and 23'], ans: 2, hint: 'Does any number appear more than once?', exp: 'Every number appears only once, so there is No Mode.' },
+      { q: 'Find the median of the even-numbered set: 6, 8, 10, 14.', choices: ['8', '9', '10', '9.5'], ans: 1, hint: 'Average the two middle numbers (8 and 10).', exp: '(8 + 10) ÷ 2 = 18 ÷ 2 = 9.' },
+      { q: 'A dataset has values: 50, 55, 60, 52, 500. Which measure is most affected by 500?', choices: ['Mean', 'Median', 'Mode', 'None of them'], ans: 0, hint: 'One extreme value pulls the arithmetic average.', exp: '500 is an outlier that pulls the Mean far above the cluster of 50–60.' },
+      { q: 'Which measure of central tendency ALWAYS requires ordering the data first?', choices: ['Mean', 'Median', 'Mode', 'Range'], ans: 1, hint: 'You cannot find the physical center without sorting.', exp: 'The Median is defined by its middle position in an ordered list.' },
+      { q: 'Find the mean of: 10, 15, 20, 25.', choices: ['15', '17.5', '18', '20'], ans: 1, hint: 'Sum = 70, N = 4.', exp: '70 ÷ 4 = 17.5.' },
+      { q: 'A set has two numbers that tie for the highest frequency. What is it called?', choices: ['Unimodal', 'Bimodal', 'Trimodal', 'No Mode'], ans: 1, hint: 'The prefix "bi-" means two.', exp: 'A dataset with two modes is called Bimodal.' },
+      { q: 'Find the modes of: 3, 7, 3, 9, 7, 12.', choices: ['3 only', '7 only', '3 and 7', 'No Mode'], ans: 2, hint: 'Both 3 and 7 appear twice.', exp: '3 and 7 each appear 2 times, making the set bimodal (3 and 7).' },
+      { q: 'Carlo scored 80, 85, and 90 on three tests. What score does he need on the 4th test for a mean of 85?', choices: ['85', '88', '90', '95'], ans: 0, hint: 'Total needed for 4 tests = 85 × 4 = 340.', exp: '340 − (80 + 85 + 90) = 340 − 255 = 85.' },
+      { q: 'Find the median of: 2, 10, 4, 8, 6, 12.', choices: ['6', '7', '8', '6.5'], ans: 1, hint: 'Sort first: 2, 4, 6, 8, 10, 12.', exp: 'The middle pair is 6 and 8, and (6 + 8) ÷ 2 = 7.' },
+      { q: 'A shoe store wants to know which slipper size to restock most. Which measure should they check?', choices: ['Mean', 'Median', 'Mode', 'Sum'], ans: 2, hint: 'Restocking depends on the most popular size.', exp: 'The Mode identifies the most frequently bought size.' },
+      { q: 'Find the mean of: 0, 5, 10, 15, 20.', choices: ['10', '12.5', '15', '50'], ans: 0, hint: 'Include 0 when counting N = 5.', exp: 'Sum = 50 and N = 5, so 50 ÷ 5 = 10.' },
+      { q: 'If every number in a dataset is increased by 4, what happens to the mean?', choices: ['Stays the same', 'Increases by 4', 'Multiplies by 4', 'Decreases by 4'], ans: 1, hint: 'Every share rises equally by 4.', exp: 'Adding a constant 4 to every data value increases the Mean by 4.' },
+      { q: 'Find the mode of: 0, 2, 0, 4, 6, 0.', choices: ['0', '2', '6', 'No Mode'], ans: 0, hint: 'Zero is a valid number if it repeats!', exp: '0 appears 3 times, so the Mode is 0.' },
+      { q: 'What is the median of: 100, 20, 50?', choices: ['20', '50', '56.7', '100'], ans: 1, hint: 'Order them: 20, 50, 100.', exp: 'When ordered (20, 50, 100), 50 is in the middle.' },
+      { q: 'The mean of 5 numbers is 12. What is the sum of the 5 numbers?', choices: ['17', '48', '60', '72'], ans: 2, hint: 'Sum = Mean × N.', exp: '12 × 5 = 60.' },
+      { q: 'Which measure is best when daily allowances have one huge outlier?', choices: ['Mean', 'Median', 'Range', 'Total'], ans: 1, hint: 'Which center resists extreme values?', exp: 'The Median stays anchored in the middle and is unaffected by outliers.' },
+      { q: 'Find the mean of: 6, 8, 8, 9, 10.', choices: ['8', '8.2', '8.5', '9'], ans: 1, hint: 'Sum = 41, N = 5.', exp: '41 ÷ 5 = 8.2.' },
+      { q: 'Find the median of: 15, 12, 18, 15, 20, 10, 15, 15.', choices: ['12', '15', '16.5', '18'], ans: 1, hint: 'Sorted: 10, 12, 15, 15, 15, 15, 18, 20.', exp: 'Both the 4th and 5th values are 15, so the Median is 15.' },
+      { q: 'How many modes does the set {2, 2, 3, 3, 5, 5, 6} have?', choices: ['1', '2', '3', '0'], ans: 2, hint: 'Check which values appear twice.', exp: '2, 3, and 5 each appear twice, so there are 3 modes (trimodal).' },
+      { q: 'In the formula x̄ = Σx ÷ N, what does Σx represent?', choices: ['The largest number', 'The sum of all values', 'The middle value', 'The total count'], ans: 1, hint: 'Sigma (Σ) stands for summation.', exp: 'Σx means the sum of all data values.' },
+      { q: 'In the formula x̄ = Σx ÷ N, what does N represent?', choices: ['The mode', 'The total number of data items', 'The smallest value', 'The median position'], ans: 1, hint: 'How many items are in the dataset?', exp: 'N is the total count of values in the dataset.' },
+      { q: 'Find the median of: 3.5, 2.0, 4.5, 1.5, 5.0.', choices: ['2.0', '3.3', '3.5', '4.5'], ans: 2, hint: 'Order: 1.5, 2.0, 3.5, 4.5, 5.0.', exp: 'The 3rd number in ascending order is 3.5.' },
+      { q: 'If a dataset has N = 9 ordered items, which position is the median?', choices: ['4th', '4.5th', '5th', '6th'], ans: 2, hint: 'Use (N + 1) ÷ 2.', exp: '(9 + 1) ÷ 2 = 5th position.' },
+      { q: 'If a dataset has N = 10 ordered items, which two positions are averaged for the median?', choices: ['4th and 5th', '5th and 6th', '6th and 7th', '1st and 10th'], ans: 1, hint: 'Half of 10 is 5, plus the next item.', exp: 'The 5th and 6th items are the two center values.' },
+      { q: 'Find the mean of: 9, 9, 9, 9.', choices: ['4', '9', '18', '36'], ans: 1, hint: 'All values are identical.', exp: '36 ÷ 4 = 9.' },
+      { q: 'What is the mode of: 4, 4, 7, 7, 9, 9?', choices: ['4', '7', 'No Mode', '4, 7, and 9'], ans: 2, hint: 'When EVERY value appears the exact same number of times, is any value more frequent?', exp: 'Every value appears twice equally, so there is No Mode.' },
+      { q: 'Temperatures (°C) for 6 days are 39, 41, 38, 42, 40, 43. What is the median?', choices: ['40', '40.5', '41', '41.5'], ans: 1, hint: 'Sorted: 38, 39, 40, 41, 42, 43.', exp: '(40 + 41) ÷ 2 = 40.5°C.' },
+    ];
+
+    let quizSession = {
+      items: [],
+      currentIndex: 0,
+      answers: [],
+      hintShown: false,
+    };
+
+    function openLessonQuizModal() {
+      const shuffled = [...QUIZ_QUESTION_BANK].sort(() => Math.random() - 0.5).slice(0, 10);
+      quizSession = {
+        items: shuffled,
+        currentIndex: 0,
+        answers: new Array(10).fill(null),
+        hintShown: false,
+      };
+      renderQuizModalStep();
+      openModal('lesson-quiz-modal');
+    }
+
+    function revealQuizHint() {
+      quizSession.hintShown = true;
+      renderQuizModalStep();
+    }
+
+    function selectQuizOption(choiceIdx) {
+      if (quizSession.answers[quizSession.currentIndex] !== null) return;
+      quizSession.answers[quizSession.currentIndex] = choiceIdx;
+      renderQuizModalStep();
+    }
+
+    function nextQuizQuestion() {
+      if (quizSession.answers[quizSession.currentIndex] === null) return;
+      if (quizSession.currentIndex < quizSession.items.length - 1) {
+        quizSession.currentIndex++;
+        quizSession.hintShown = false;
+        renderQuizModalStep();
+      } else {
+        renderQuizResultsScreen();
+      }
+    }
+
+    function renderQuizModalStep() {
+      const body = document.getElementById('lesson-quiz-body');
+      if (!body) return;
+      const idx = quizSession.currentIndex;
+      const item = quizSession.items[idx];
+      const chosen = quizSession.answers[idx];
+      const answered = chosen !== null;
+
+      const choicesHtml = item.choices.map((choice, cIdx) => {
+        let style = 'border-slate-200 dark:border-slate-700 hover:border-indigo-400 bg-slate-50/70 dark:bg-slate-950/60';
+        let tag = '';
+        if (answered) {
+          if (cIdx === item.ans) {
+            style = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold';
+            tag = '<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Correct</span>';
+          } else if (cIdx === chosen) {
+            style = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 font-bold';
+            tag = '<span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">Your Answer</span>';
+          } else {
+            style = 'border-slate-200 dark:border-slate-800 opacity-60';
+          }
+        }
+
+        return `
+          <button type="button" ${answered ? 'disabled' : `onclick="selectQuizOption(${cIdx})"`}
+            class="w-full p-3.5 rounded-2xl border-2 ${style} text-left text-xs sm:text-sm flex items-center justify-between gap-2 transition">
+            <span>${escapeHtml(choice)}</span>
+            ${tag}
+          </button>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span>Question ${idx + 1} of ${quizSession.items.length}</span>
+            ${!answered && !quizSession.hintShown ? `
+              <button type="button" onclick="revealQuizHint()" class="text-indigo-600 dark:text-indigo-400 hover:underline">
+                Show Hint
+              </button>
+            ` : ''}
+          </div>
+
+          <p class="font-heading text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+            ${escapeHtml(item.q)}
+          </p>
+
+          ${quizSession.hintShown && !answered ? `
+            <div class="rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-800 dark:text-amber-200">
+              <strong>Hint:</strong> ${escapeHtml(item.hint)}
+            </div>
+          ` : ''}
+
+          <div class="space-y-2.5">
+            ${choicesHtml}
+          </div>
+
+          ${answered && chosen !== item.ans ? `
+            <div class="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-3 text-xs text-rose-800 dark:text-rose-200">
+              <strong>Explanation:</strong> ${escapeHtml(item.exp)}
+            </div>
+          ` : ''}
+
+          <div class="flex justify-end pt-2">
+            <button type="button" ${answered ? '' : 'disabled'} onclick="nextQuizQuestion()"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              ${idx === quizSession.items.length - 1 ? 'See Results' : 'Next Question'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizResultsScreen() {
+      const body = document.getElementById('lesson-quiz-body');
+      if (!body) return;
+      let score = 0;
+      quizSession.items.forEach((item, i) => {
+        if (quizSession.answers[i] === item.ans) score++;
+      });
+      const passed = score >= 6;
+      if (passed) launchPassConfetti();
+
+      body.innerHTML = `
+        <div class="py-6 text-center space-y-4">
+          <div class="font-heading text-4xl sm:text-5xl font-extrabold ${passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">
+            ${score}/${quizSession.items.length}
+          </div>
+          <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">
+            ${passed ? 'Great job! You passed the assessment.' : 'Keep practicing with the manipulative lab and try again!'}
+          </p>
+          <div class="pt-2 flex justify-center">
+            <button type="button" onclick="openLessonQuizModal()"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 005.64 5.64L4 7m16 10l-1.64 1.36A9 9 0 013.51 15"/>
+              </svg>
+              <span>Retry Quiz</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function launchPassConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      canvas.classList.remove('hidden');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#2563EB', '#16A34A', '#FACC15', '#EC4899', '#38BDF8'];
+      const pieces = Array.from({ length: 90 }).map(() => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 8 + Math.random() * 6,
+        h: 5 + Math.random() * 5,
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      }));
+
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 130) {
+          requestAnimationFrame(tick);
+        } else {
+          canvas.classList.add('hidden');
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateConnectionModeBadge();
+      regenerateClassCode(false);
+    });
+  </script>
+</body>
+</html>
